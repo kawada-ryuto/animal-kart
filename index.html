@@ -448,7 +448,7 @@ function at(i, lat, up = 0) {
 const yawAt = i => { i = ((Math.round(i) % T.n) + T.n) % T.n; return Math.atan2(T.tx[i], T.tz[i]); };
 
 // スライダーは左右のふちが高い。中心から lat はなれた所の高さ
-const bankAt = (i, lat) => T.bank[((Math.round(i) % T.n) + T.n) % T.n] * Math.max(0, Math.abs(lat) - 4) ** 2 * .05;
+const bankAt = (i, lat) => mix(T.bank[((Math.floor(i) % T.n) + T.n) % T.n], T.bank[((Math.floor(i) + 1) % T.n + T.n) % T.n], i - Math.floor(i)) * Math.max(0, Math.abs(lat) - 4) ** 2 * .05;
 // 断面の形 prof = [[左右, 高さ], …] を i0〜i1 の道にそってのばし、トンネルや水面を作る
 function sweep(i0, i1, prof, vLen = 8, color = null) {
   const P = [], U = [], C = [], I = [], m = prof.length;
@@ -1144,7 +1144,7 @@ function stepFall(k, dt) {
   let i = k.i, add = 0; while (T.zone[i] === 2 && add < 200) { i = (i + 1) % T.n; add++; } if (add) { i = (i + 5) % T.n; add += 5; }
   const p = at(i, 0); k.fall = 0; k.whole += add; k.i = i; k.x = p.x; k.z = p.z; k.head = k.dir = yawAt(i); k.speed = 0; k.h = 3; k.vh = 0; k.spin = 0; k.safe = 2.5; k.steer = 0; k.turnW = 0; locate(k); k.gy = groundY(k); k.y = k.gy + 3; if (k.me) camYaw = null;
 }
-function groundY(k) { const z = T.zone[k.i]; if (z === 1 || z === 2 || z > 4) return at(k.i + k.f, 0).y + bankAt(k.i, k.lat); return mix(at(k.i + k.f, 0).y, gridAt(T.H, k.x, k.z) + .1, smooth(W + .6, W + 2.6, Math.abs(k.lat))); }
+function groundY(k) { const z = T.zone[k.i]; if (z === 1 || z === 2 || z > 4) return at(k.i + k.f, 0).y + bankAt(k.i + k.f, k.lat); return mix(at(k.i + k.f, 0).y, gridAt(T.H, k.x, k.z) + .1, smooth(W + .6, W + 2.6, Math.abs(k.lat))); }
 function stepKart(k, dt) {
   if (k.fall > 0) return stepFall(k, dt);
   const inp = k.inp;
@@ -1372,7 +1372,7 @@ function hud(dt) {
 }
 
 /* ===== 13. 描画 ===== */
-let camYaw = null, fov = 62, clock = 0; const camP = new THREE.Vector3(), camL = new THREE.Vector3();
+let tubeCam = 0, slideCam = 0, camYaw = null, fov = 62, clock = 0; const camP = new THREE.Vector3(), camL = new THREE.Vector3();
 function poseKart(k, dt) {
   const m = k.m, fx = Math.sin(k.head) * 1.4, fz = Math.cos(k.head) * 1.4;
   const flat = Math.abs(k.lat) < W + 1, i = k.i + k.f || k.i, along = Math.cos(k.head - yawAt(k.i));
@@ -1410,10 +1410,14 @@ function moveCamera(dt) {
   const f = G.mode === 'end' || G.mode === 'result' ? 0 : 5;
   camL.set(p.x + Math.sin(a) * f, p.gy + lift * (p.glide ? .85 : .6) + 1.7, p.z + Math.cos(a) * f);
   // トンネルや土管では、カメラがかべの外へ出ないようにする。坂では道にうまらない高さを保つ
-  const ci2 = ((p.i - Math.round(d / T.gap)) % T.n + T.n) % T.n, cz = T.zone[p.i] > 5 ? T.zone[p.i] : T.zone[ci2];
-  if (cz > 5 && G.mode !== 'count') {
-    const c = T.p[ci2], lat = -(camP.x - c.x) * T.tz[ci2] + (camP.z - c.z) * T.tx[ci2], fix = lat - clamp(lat, -6.5, 6.5); camP.x += T.tz[ci2] * fix; camP.z -= T.tx[ci2] * fix;
-    camP.y = clamp(camP.y, c.y + 3.4, c.y + (cz === 7 ? 30 : 7.5)); camL.y = mix(camL.y, at(p.i + 4, 0).y + 1.9 + lift * .5, .7);
+  // 位置は小数の番号(pf, cf)で計算する。整数の番号だけを使うと、約2mごとに段がついて画面がゆれてしまう
+  const pf = p.i + (p.f || 0), cf = pf - d / T.gap, zoneAt = i => T.zone[((Math.round(i) % T.n) + T.n) % T.n], inTube = zoneAt(pf) > 5 || zoneAt(cf) > 5;
+  tubeCam += ((inTube && G.mode !== 'count' ? 1 : 0) - tubeCam) * Math.min(1, dt * 5);   // 出入り口で急に切りかわらないように、少しずつ混ぜる
+  slideCam += ((zoneAt(cf) === 7 || zoneAt(pf) === 7 ? 1 : 0) - slideCam) * Math.min(1, dt * 5);
+  if (tubeCam > .001) {
+    const c = at(cf, 0), e = at(cf, 1), sx = e.x - c.x, sz = e.z - c.z, lat = (camP.x - c.x) * sx + (camP.z - c.z) * sz, fix = (clamp(lat, -6.5, 6.5) - lat) * tubeCam;
+    camP.x += sx * fix; camP.z += sz * fix;
+    camP.y = mix(camP.y, clamp(camP.y, c.y + 3.4, c.y + mix(7.5, 30, slideCam)), tubeCam); camL.y = mix(camL.y, at(pf + 4, 0).y + 1.9 + lift * .5, .7 * tubeCam);
   }
   if (T.wet[p.i] && p.y < -.3) camP.y = mix(camP.y, Math.min(camP.y, -.6), smooth(-.3, -2.2, p.y));   // 海の中ではカメラも水面の下に
   camera.position.copy(camP); camera.lookAt(camL);
@@ -1653,7 +1657,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '6';
+const VERSION = '7';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
