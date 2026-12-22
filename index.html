@@ -201,6 +201,9 @@ const DRIFT_START = .3; // ドリフトを始めたときの角度
 const DRIFT_ADJ = .9;  // キーで角度が変わる速さ
 const DRIFT_MIN = .05;   // いちばん浅いときの曲がる強さ(1.0 = ふつうにハンドルを切ったとき)
 const DRIFT_MAX = .95; // いちばん深いときの曲がる強さ
+const ITEM_WAIT = .4;   // 箱を取ってからアイテムが使えるまでの秒数
+const BOX_WAIT = 2.5;   // 取られた箱がもう一度出るまでの秒数
+const GLUE_LIFE = 15;   // 道に置いたネバネバが消えるまでの秒数
 const LAPS = 3;         // 周回数
 const BASE_SPEED = 46;  // 基本の最高速度
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -218,9 +221,9 @@ const CHARS = [
 ];
 const CPU = [{ name:'CPUなし' }, { name:'CPUあり' }];
 const LEVELS = [
-  { name:'ゆっくり', v:.80, foes:3, ai:.90, wait:.14 },
-  { name:'ふつう',   v:.93, foes:4, ai:.95, wait:.10 },
-  { name:'はやい',   v:1.07, foes:5, ai:.985, wait:.07 }
+  { name:'ゆっくり', v:.80, foes:2, ai:.90, wait:.14 },
+  { name:'ふつう',   v:.93, foes:2, ai:.95, wait:.10 },
+  { name:'はやい',   v:1.07, foes:3, ai:.985, wait:.07 }
 ];
 // pts = [x, z, 高さ] を順番につないだ輪がコースになる。高さが0より低い所は海の中
 //        belt = 動く歩道(進行方向の右は前へ、左は後ろへ流れる) / deck = 2階のフェンスつき通路
@@ -825,13 +828,13 @@ function buildHazards(co) {
     if (g.alt) { h.alt = mesh(g.alt, o); h.alt.position.y = 2.1; }   // 海の中ではフグに変わる
     hazards.push(h);
   }
-  (co.jelly || []).forEach((f, a) => { for (let n = 0; n < 3; n++) { const o = new THREE.Group(); world.add(o); mesh(g.jelly, o); hazards.push({ type:'jelly', n, a, o, i: Math.round(f * T.n) + n * 3, lat: n * 6 - 6, y:0, r:2.2, top:9, gone:0 }); } });
-  (co.geyser || []).forEach((f, a) => { for (let n = 0; n < 3; n++) {
+  (co.jelly || []).forEach((f, a) => { for (const n of [0, 2]) { const o = new THREE.Group(); world.add(o); mesh(g.jelly, o); hazards.push({ type:'jelly', n, a, o, i: Math.round(f * T.n) + n * 3, lat: n * 6 - 6, y:0, r:2.2, top:9, gone:0 }); } });
+  (co.geyser || []).forEach((f, a) => { for (const n of [0, 2]) {
     const o = new THREE.Group(), i = Math.round(f * T.n) + n * 4, lat = [-5, 0, 5][(n + a) % 3]; o.position.copy(at(i, lat)); world.add(o);
     const crack = new THREE.Mesh(new THREE.CircleGeometry(2.5, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:'#ff5a12', transparent:true, opacity:.9, depthWrite:false })); crack.position.y = .1; crack.rotation.z = 0; o.add(crack);
     const fire = new THREE.Mesh(g.fire, new THREE.MeshBasicMaterial({ vertexColors:true, fog:false })); o.add(fire); hazards.push({ type:'geyser', n, a, o, fire, crack, i, lat, y:99, r:2.6, top:9, gone:0 }); } });
-  co.cross.forEach((f, a) => { for (let n = 0; n < 3; n++) { const o = new THREE.Group(); world.add(o); mesh(g.walk, o); hazards.push({ type:'cross', n, a, o, i: Math.round(f * T.n) + n * 5, lat:0, y:0, r:2.1, top:2.6, gone:0 }); } });
-  (co.duck || []).forEach((f, a) => { for (let n = 0; n < 2; n++) { const o = new THREE.Group(); world.add(o); mesh(g.duck, o); hazards.push({ type:'cross', duck:1, amp:6, n, a, o, i: Math.round(f * T.n) + n * 9, lat:0, y:0, r:2.4, top:3.6, gone:0 }); } });
+  co.cross.forEach((f, a) => { for (let n = 0; n < 2; n++) { const o = new THREE.Group(); world.add(o); mesh(g.walk, o); hazards.push({ type:'cross', n, a, o, i: Math.round(f * T.n) + n * 5, lat:0, y:0, r:2.1, top:2.6, gone:0 }); } });
+  (co.duck || []).forEach((f, a) => { for (let n = 0; n < 1; n++) { const o = new THREE.Group(); world.add(o); mesh(g.duck, o); hazards.push({ type:'cross', duck:1, amp:6, n, a, o, i: Math.round(f * T.n) + n * 9, lat:0, y:0, r:2.4, top:3.6, gone:0 }); } });
   (co.swing || []).forEach((f, a) => {
     const i = Math.round(f * T.n), base = new THREE.Group(); base.position.copy(at(i, 0)); base.rotation.y = yawAt(i); world.add(base); mesh(g.arch, base);
     const arm = new THREE.Group(); arm.position.y = 14.6; base.add(arm); mesh(g.ball, arm).position.y = -11.9;
@@ -843,7 +846,7 @@ const g_still = h => !h.wings && !h.rollM;   // 転がらない敵(ショッピ�
 let hazT = 0;
 function resetHazards() {
   hazT = 0; const c = LEVELS[sel.lv].foes;
-  hazards.forEach(h => { h.gone = 0; h.warned = false; if (h.type === 'foe') { h.on = h.n < c; h.i = T.n * (.2 + .78 * h.n / c); } else h.on = h.type !== 'cross' || sel.lv > 0 || h.n < 2; });
+  hazards.forEach(h => { h.gone = 0; h.warned = false; if (h.type === 'foe') { h.on = h.n < c; h.i = T.n * (.2 + .78 * h.n / c); } else h.on = h.type !== 'cross' || sel.lv > 0 || h.n < 1; });
   moveHazards(0);
 }
 // 時刻 t での左右の位置と高さ(ライバルが先読みするときにも使う)
@@ -1207,7 +1210,7 @@ function stepKart(k, dt) {
 
   // ダッシュ板・ジャンプ台・箱・わな
   for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < .8) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 11.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
-  for (const b of boxes) if (b.wait <= 0 && Math.abs(b.i - k.i) <= 2 && Math.abs(b.lat - k.lat) < 2.1 && k.h < 3) { tell({ k:'box', b: boxes.indexOf(b) }); b.wait = 4; b.o.visible = false; burst(b.o.position, ['#ff5aa5', '#fff27a', '#fff'], 10); if (k.me) SFX.open(); if (!k.item && !k.done) { k.item = pickItem(k); k.count = k.item === 'dash3' ? 3 : 1; k.roll = 1; k.wasRoll = true; k.think = rnd(.8, 3.5); } }
+  for (const b of boxes) if (b.wait <= 0 && Math.abs(b.i - k.i) <= 2 && Math.abs(b.lat - k.lat) < 2.1 && k.h < 3) { tell({ k:'box', b: boxes.indexOf(b) }); b.wait = BOX_WAIT; b.o.visible = false; burst(b.o.position, ['#ff5aa5', '#fff27a', '#fff'], 10); if (k.me) SFX.open(); if (!k.item && !k.done) { k.item = pickItem(k); k.count = k.item === 'dash3' ? 3 : 1; k.roll = ITEM_WAIT; k.wasRoll = true; k.think = rnd(.8, 3.5); } }
   for (let n = traps.length - 1; n >= 0; n--) { const t = traps[n]; if (k.h < .8 && Math.hypot(t.o.position.x - k.x, t.o.position.z - k.z) < 2.3 && (t.age > .7 || t.owner !== k)) { hurt(k); tell({ k:'trap', id: t.id }); scene.remove(t.o); traps.splice(n, 1); } }
 
   // ゴール
@@ -1237,6 +1240,7 @@ function step(dt) {
   moveHazards(dt);
   karts.forEach(k => { if (k.remote) return stepRemote(k, dt); stepKart(k, dt); if (!k.done && !(k.fall > 0)) hitHazards(k); }); stepShots(dt);
   for (const t of traps) t.age += dt;
+  for (let n = traps.length - 1; n >= 0; n--) if (traps[n].age > GLUE_LIFE) { scene.remove(traps[n].o); traps.splice(n, 1); }
   // カート同士のぶつかり
   for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) {
     const p = karts[a], q = karts[b], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || .01;
@@ -1459,7 +1463,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 3;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 4;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1608,7 +1612,7 @@ function stepRemote(k, dt) {   // 次のデータが届くまで、今の速さ�
 function tell(e) { if (!NET.on || !NET.roster) return; if (NET.host) toAll({ t:'e', e, s: player.n }); else send(NET.conn, { t:'e', e }); }
 function applyEvent(e, slot) {
   if (!e || typeof e !== 'object') return; const ok = [e.i, e.lat, e.x, e.z].every(v => v === undefined || Number.isFinite(v)); if (!ok) return;
-  if (e.k === 'box' && boxes[e.b]) { boxes[e.b].wait = 4; boxes[e.b].o.visible = false; }
+  if (e.k === 'box' && boxes[e.b]) { boxes[e.b].wait = BOX_WAIT; boxes[e.b].o.visible = false; }
   if (e.k === 'trap') { const n = traps.findIndex(t => t.id === e.id); if (n >= 0) { scene.remove(traps[n].o); traps.splice(n, 1); } }
   if (e.k === 'haz' && hazards[e.b]) { burst(hazards[e.b].o.position, ['#ffd21f', '#ffffff', '#f0383f'], 18); hazards[e.b].gone = 5; }
   if (e.k === 'glue' && Number.isFinite(e.x + e.z + e.i + e.lat) && karts[e.o]) spawnGlue(karts[e.o], e);
@@ -1649,7 +1653,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '5';
+const VERSION = '6';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
