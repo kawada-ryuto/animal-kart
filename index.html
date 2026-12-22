@@ -1512,7 +1512,18 @@ function nameTag(k) {
 }
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
+// ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
+const VERSION = '3';
+async function checkVersion() {
+  if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
+  try {
+    const res = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }), v = (await res.text()).trim(), q = new URLSearchParams(location.search);
+    if (!res.ok || !/^\d+$/.test(v) || Number(v) <= Number(VERSION) || q.get('v') === v || G.mode !== 'menu' || NET.peer) return;
+    q.set('v', v); location.replace(location.pathname + '?' + q);
+  } catch (e) {}
+}
 function boot() {
+  checkVersion();
   if (!CHARS[sel.ch]) sel.ch = 0; if (!COURSES[sel.co]) sel.co = 0; if (!LEVELS[sel.lv]) sel.lv = 0; if (!CPU[sel.cpu]) sel.cpu = 1;
   makeFaces(); buildWorld(sel.co); refreshMenu(); show(false); $('load').hidden = true;
   const room = new URLSearchParams(location.search).get('room'); if (room && !IN_CLAUDE) { $('bOnline').onclick(); $('oCode').value = room.slice(0, 5); }
