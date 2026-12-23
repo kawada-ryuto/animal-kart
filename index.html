@@ -31,6 +31,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 .pick.on{background:var(--red);color:#fff;border-color:var(--ink)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pick small{display:block;font-size:12px;line-height:1.3}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #about{margin:8px 0 0;font-size:14px;min-height:21px}
 .go{border:0;border-radius:16px;background:var(--red);color:#fff;font-size:22px;padding:13px 20px;box-shadow:0 5px 0 #a81820}
@@ -46,6 +47,7 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
 #rank{position:absolute;left:18px;bottom:14px;font-size:clamp(52px,calc(9*var(--vw,1vw)),96px);line-height:1}
 #rank small{font-size:.4em}
 #lap{position:absolute;left:16px;top:10px;font-size:22px;line-height:1.35}
+#lap i{display:inline-block;width:25px;height:25px;margin:0 3px 0 8px;vertical-align:-5px}
 #slot{position:absolute;left:50%;top:10px;width:84px;height:84px;margin-left:-42px;border-radius:22px;background:rgba(29,35,64,.72);border:4px solid #fff;padding:8px}
 #slot svg{width:100%;height:100%;display:block}
 #map{position:absolute;right:10px;top:60px;width:clamp(104px,calc(17*var(--vw,1vw)),170px);height:auto}
@@ -103,7 +105,7 @@ button:disabled{opacity:.55;cursor:default}
 #how>div{width:min(560px,100%);font-size:15px;padding-bottom:0}
 #how h3{margin:12px 0 4px;font-size:17px;font-weight:400}
 #how dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;background:#fff;border-radius:14px;padding:10px 14px;align-items:center}
-#how dd{margin:0}#how ol,#how ul{margin:0;padding-left:1.5em}#how li{margin:3px 0}
+#how dd{margin:0}#items dt{display:flex;align-items:center;gap:8px}#items svg{width:30px;height:30px;flex:none}#how ol,#how ul{margin:0;padding-left:1.5em}#how li{margin:3px 0}
 #how i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);vertical-align:-1px}
 #how kbd{display:inline-block;font:inherit;font-size:14px;background:var(--ink);color:#fff;border-radius:7px;padding:1px 9px;margin:1px 4px 1px 0}
 #how .btns{position:sticky;bottom:0;background:var(--yel);padding:10px 0 18px;margin-top:4px}
@@ -127,7 +129,7 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
   <section><h2>ドライバー</h2><div id="chars"></div><p id="about"></p></section>
   <section><h2>コース</h2><div id="courses" class="two"></div></section>
   <section><h2>スピード</h2><div id="levels" class="three"></div></section>
-  <section><h2>CPU(コンピューターのライバル)</h2><div id="cpus" class="two"></div></section>
+  <section><h2>CPU(ライバル)の強さ</h2><div id="cpus" class="five"></div></section>
   <div id="start"><button class="go" id="bGP">グランプリ</button>
   <button class="go sub" id="bOne">このコースだけ走る</button><button class="go net" id="bOnline">みんなで対戦</button></div>
 </div>
@@ -165,7 +167,7 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
     <p class="code">招待コード <b id="oCodeBig"></b></p><button class="go sub" id="oCopy">招待リンクをコピー</button>
     <h3>参加者 <span id="oCount"></span>/8人</h3><ul id="oList"></ul>
     <h3>ドライバー</h3><div id="oChars"></div>
-    <h3>コース・スピード・CPU(ホストが選ぶ)</h3><div id="oCourse" class="two"></div><div id="oLevel" class="three"></div><div id="oCpu" class="two"></div>
+    <h3>コース・スピード・CPUの強さ(ホストが選ぶ)</h3><div id="oCourse" class="two"></div><div id="oLevel" class="three"></div><div id="oCpu" class="five"></div>
     <p id="oWait"></p><button class="go" id="oStart">レースを始める</button>
   </div>
   <p id="oNote" role="status"></p>
@@ -183,7 +185,8 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
     <li>火花が <i style="background:#4fd2ff"></i>青 か <i style="background:#ff8a1c"></i>オレンジ になったらはなすとダッシュ</li>
   </ol>
   <h3>コツ</h3>
-  <ul><li id="dash1"></li><li>プレゼント箱を取るとアイテムがもらえる</li><li>芝生や砂に出ると遅くなり、ドリフトもできない</li><li>フェンスのない橋から落ちると、道にもどるまで時間がかかる</li><li>滝のスライダーと土管の中では、前へ押し流されて速くなる</li><li>敵、クラゲ、火柱、ゆれる玉に当たるとスピン。よけるか、バリアやジャンプでかわそう</li></ul>
+  <ul><li id="dash1"></li><li>コインは10枚まで持てる。持っているほど少し速くなり、スピンや落下で2枚なくす</li><li>プレゼント箱を取るとアイテムがもらえる。順位が低いほど、強いアイテムが出やすい</li><li>芝生や砂に出ると遅くなり、ドリフトもできない</li><li>フェンスのない橋から落ちると、道にもどるまで時間がかかる</li><li>滝のスライダーと土管の中では、前へ押し流されて速くなる</li><li>敵、クラゲ、火柱、ゆれる玉に当たるとスピン。よけるか、バリアやジャンプでかわそう</li></ul>
+  <h3>アイテム(下ほど、順位が低いときに出やすい)</h3><dl id="items"></dl>
   <div class="btns"><button class="go" id="bHowOk">とじる</button></div></div></div>
 </div>
 
@@ -201,9 +204,13 @@ const DRIFT_START = .3; // ドリフトを始めたときの角度
 const DRIFT_ADJ = .9;  // キーで角度が変わる速さ
 const DRIFT_MIN = .05;   // いちばん浅いときの曲がる強さ(1.0 = ふつうにハンドルを切ったとき)
 const DRIFT_MAX = .95; // いちばん深いときの曲がる強さ
+const COIN_WAIT = 6;     // 取られたコインがもう一度出るまでの秒数
 const ITEM_WAIT = .4;   // 箱を取ってからアイテムが使えるまでの秒数
 const BOX_WAIT = 2.5;   // 取られた箱がもう一度出るまでの秒数
 const GLUE_LIFE = 15;   // 道に置いたネバネバが消えるまでの秒数
+const COIN_MAX = 10;    // 持てるコインの上限
+const COIN_UP = .006;   // コイン1枚で最高速が上がる割合(10枚で6%)
+const ROCKET_TIME = 4;  // 自動運転ロケットの秒数
 const LAPS = 3;         // 周回数
 const BASE_SPEED = 46;  // 基本の最高速度
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -219,11 +226,19 @@ const CHARS = [
   { name:'トンスケ', animal:'ぶた',     ear:'pig',    fur:'#ffa9b8', face:'#ff8ba0', kart:'#ff7a1c', sp:1.02, ac:.90, tn:.97, about:'どっしり走るパワー型' },
   { name:'パンロー', animal:'パンダ',   ear:'panda',  fur:'#ffffff', face:'#ffffff', kart:'#22c3a6', sp:1.01, ac:.98, tn:.98, about:'安定した走りの優等生' }
 ];
-const CPU = [{ name:'CPUなし' }, { name:'CPUあり' }];
+// CPUの強さ。ai=最高速の倍率 wait=前に出すぎたときの手加減 chase=おくれたときの追い上げ look=よける相手を見つける距離 trap=ネバネバをよけるか start=スタートダッシュの成功率
+const CPU = [
+  { name:'なし' },
+  { name:'よわい', ai:.86, wait:.18, chase:.03, look:.45, trap:0, start:0 },
+  { name:'ふつう', ai:.94, wait:.11, chase:.06, look:.8, trap:1, start:.15 },
+  { name:'つよい', ai:1.0, wait:.05, chase:.08, look:1, trap:1, start:.5 },
+  { name:'最強', ai:1.045, wait:.01, chase:.1, look:1.2, trap:1, start:.9 }
+];
+const cpuP = () => CPU[sel.cpu || 2];   // 「なし」でも、対戦で抜けた人の代わりは「ふつう」で走る
 const LEVELS = [
-  { name:'ゆっくり', v:.80, foes:2, ai:.90, wait:.14 },
-  { name:'ふつう',   v:.93, foes:2, ai:.95, wait:.10 },
-  { name:'はやい',   v:1.07, foes:3, ai:.985, wait:.07 }
+  { name:'ゆっくり', v:.80, foes:2 },
+  { name:'ふつう',   v:.93, foes:2 },
+  { name:'はやい',   v:1.07, foes:3 }
 ];
 // pts = [x, z, 高さ] を順番につないだ輪がコースになる。高さが0より低い所は海の中
 //        belt = 動く歩道(進行方向の右は前へ、左は後ろへ流れる) / deck = 2階のフェンスつき通路
@@ -268,7 +283,25 @@ const ICON = {
   ball:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25" fill="#ff5aa5"/><circle cx="21" cy="26" r="8" fill="#fff"/><circle cx="39" cy="26" r="8" fill="#fff"/><circle cx="23" cy="27" r="4" fill="#1d2340"/><circle cx="37" cy="27" r="4" fill="#1d2340"/><path d="M20 42q10 7 20 0" stroke="#1d2340" stroke-width="4" fill="none"/></svg>',
   shield:'<svg viewBox="0 0 60 60"><path d="M30 4l22 8v17c0 14-9 22-22 27C17 51 8 43 8 29V12z" fill="#35c8f5"/><path d="M30 12v36c-9-4-15-10-15-19V17z" fill="#fff" opacity=".7"/></svg>'
 };
-ICON.dash3 = ICON.dash.replace('</svg>', '<circle cx="47" cy="47" r="12" fill="#ffd21f"/><text x="47" y="53" text-anchor="middle" font-size="17" font-weight="bold" fill="#1d2340">N</text></svg>');
+Object.assign(ICON, {
+  coin:'<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#d98a00"/><circle cx="30" cy="30" r="21" fill="#ffd21f"/><g fill="#d98a00"><ellipse cx="30" cy="37" rx="9" ry="7"/><circle cx="18" cy="28" r="4"/><circle cx="26" cy="21" r="4.4"/><circle cx="35" cy="21" r="4.4"/><circle cx="42" cy="28" r="4"/></g></svg>',
+  rocket:'<svg viewBox="0 0 60 60"><path d="M4 30c8-15 24-19 38-16 8 2 13 8 15 16-2 8-7 14-15 16-14 3-30-1-38-16z" fill="#fff"/><path d="M42 14c8 2 13 8 15 16-2 8-7 14-15 16 4-10 4-22 0-32z" fill="#f0383f"/><circle cx="31" cy="29" r="8" fill="#35c8f5" stroke="#1d2340" stroke-width="3"/><path d="M14 19L4 6l18 8zM14 41L4 54l18-8z" fill="#f0383f"/><path d="M8 24l-8 6 8 6z" fill="#ffd21f"/></svg>',
+  hunter:'<svg viewBox="0 0 60 60"><path d="M12 24h28c10 0 16 6 18 12-2 6-8 12-18 12H12z" fill="#6a3fc4"/><circle cx="43" cy="33" r="5" fill="#fff"/><circle cx="44.5" cy="33" r="2.5" fill="#1d2340"/><path d="M12 24L2 16v40l10-8z" fill="#f0383f"/><path d="M20 21V5l8 7 6-9 6 9 8-7v16z" fill="#ffd21f"/></svg>',
+  cloud:'<svg viewBox="0 0 60 60"><path d="M14 46C2 46 1 30 13 29c0-13 17-18 23-7 11-4 20 5 16 13 8 5 3 13-5 12z" fill="#dfe6ff"/><path d="M18 34q4 4 8 0M34 34q4 4 8 0" stroke="#1d2340" stroke-width="3" fill="none"/><text x="44" y="17" font-size="18" font-weight="bold" fill="#ffd21f">z</text><text x="34" y="13" font-size="13" font-weight="bold" fill="#ffd21f">z</text></svg>'
+});
+for (const n of ['dash', 'ball']) ICON[n + '3'] = ICON[n].replace('</svg>', '<circle cx="47" cy="47" r="12" fill="#ffd21f"/><text x="47" y="53" text-anchor="middle" font-size="17" font-weight="bold" fill="#1d2340">N</text></svg>');
+const ITEMS = {   // 名前と効き目(操作説明にも出す)
+  coin: ['コイン', '2枚もらえる'], glue: ['ネバネバ', '後ろに置いて、踏んだ相手をスピンさせる'], shield: ['バリア', '7秒間、攻撃を1回防ぐ'], ball: ['ボール', '1つ前の相手を追いかける'], dash: ['ダッシュ', 'しばらく加速する'],
+  ball3: ['ボール3個', 'ボールを3回投げられる'], dash3: ['ダッシュ3個', '3回加速できる'], cloud: ['ねむけ雲', '自分より前の全員を、少しの間おそくする'], hunter: ['トップハンター', '1位をどこまでも追いかけて攻撃する'], rocket: ['オートロケット', '4秒間、無敵の自動運転で一気に進む']
+};
+// 順位ごとの出やすさ(数字が大きいほど出やすい)。上から 1位 / 上位 / 中位 / 下位 / いちばん後ろ
+const ITEM_TABLE = [
+  { coin:45, glue:35, shield:20 },
+  { coin:20, glue:20, shield:20, ball:20, dash:20 },
+  { coin:5, shield:10, ball:22, dash:28, dash3:17, ball3:12, hunter:6 },
+  { dash:8, dash3:32, ball3:20, hunter:16, rocket:12, cloud:12 },
+  { dash3:22, ball3:6, hunter:20, rocket:36, cloud:16 }
+];
 
 /* ===== 2. 便利な関数 ===== */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -378,7 +411,9 @@ function makeKart(ci) {
   bubble.scale.setScalar(2.5); bubble.position.y = 1.4; bubble.visible = false; root.add(bubble);
   // 滑空するときに開く三角のつばさ
   const wing = new THREE.Mesh(wingGeos[ci], vmat); wing.castShadow = true; wing.visible = false; tilt.add(wing);
-  return { root, tilt, body, wheels, bubble, wing };
+  const rocket = new THREE.Mesh(rocketGeo, vmat); rocket.castShadow = true; rocket.visible = false; tilt.add(rocket);
+  const sleep = new THREE.Mesh(cloudGeo, vmat); sleep.position.y = 4; sleep.visible = false; root.add(sleep);
+  return { root, tilt, body, wheels, bubble, wing, rocket, sleep };
 }
 
 /* ===== 5. コースを作る ===== */
@@ -482,11 +517,11 @@ function ribbon(offA, offB, yA, yB, colorFn, normal, skip) {
   }
   return rawGeo(P, N, C);
 }
-let boxes = [], pads = [], seaMesh = null, spinners = [];
+let boxes = [], coins = [], coinM = null, pads = [], seaMesh = null, spinners = [];
 function buildWorld(ci) {
   world.traverse(o => { if (o.isMesh || o.isPoints) { if (!o.userData.keep) o.geometry.dispose(); if (o.material !== vmat && o.material.dispose) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } } });
   scene.remove(world); world = new THREE.Group(); scene.add(world);
-  boxes = []; pads = []; spinners = [];
+  boxes = []; coins = []; pads = []; spinners = [];
   const co = COURSES[ci]; T = makeTrack(co); T.ci = ci;
   const add = (g, m = vmat, shadow = 0) => { const o = new THREE.Mesh(g, m); o.receiveShadow = !!(shadow & 1); o.castShadow = !!(shadow & 2); world.add(o); return o; };
 
@@ -641,6 +676,10 @@ function buildWorld(ci) {
   const stripe = canvasTex(128, 128, q => { q.fillStyle = '#1677d8'; q.fillRect(0, 0, 128, 128); q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 128); }); stripe.repeat.set(.3, .3);
   for (const [f, type] of (co.jump || []).map(f => [f, 'jump']).concat((co.glide || []).map(f => [f, 'glide']))) { const i = Math.round(f * T.n); const o = put(add(rgeo, new THREE.MeshLambertMaterial({ map: stripe, emissive:'#222' }), 2), i, 0, 0); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat: 0, w: type === 'glide' ? 9.5 : 7.4, type }); }
 
+  // コイン:1周に9か所、5枚ずつ1列にならべる。箱・ジャンプ台・谷の近くはさける
+  const busy = i => T.zone[i % T.n] === 2 || co.box.some(f => Math.abs(i % T.n - f * T.n) < 7) || pads.some(p => p.type !== 'dash' && i % T.n > p.i - 5 && i % T.n < p.i + 26);
+  for (let g = 0; g < 9; g++) { let i = Math.round((g + .4) / 9 * T.n), n = 0; while (n++ < 40 && [0, 3, 6, 9, 12].some(d => busy(i + d))) i++; if (n < 40) for (let q = 0; q < 5; q++) coins.push({ i: (i + q * 3) % T.n, lat: [-5, 0, 5, 3, -3][g % 5] + (g % 2 ? (q - 2) * .8 : 0), wait: 0 }); }
+  coinM = new THREE.InstancedMesh(bake([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[BALL,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [BALL,'#e09a00',x,y,z*.13,.12,.13,.05])])]), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
   buildHazards(co);
   drawMapBase();
 }
@@ -882,6 +921,7 @@ function moveHazards(dt) {
   }
 }
 function hitHazards(k) {
+  if (k.rocket > 0) return;
   for (const h of hazards) {
     const r = h.r * (k.me && sel.lv === 0 ? .8 : 1);   // 「ゆっくり」では当たりにくくする
     if (!h.on || h.gone > 0 || h.y > 2.4 || k.h > h.top || Math.abs(h.lat - k.lat) > r) continue;
@@ -948,6 +988,11 @@ const SFX = {
   splash: () => { noise(.6, 900, 250, .8, 0, seOut, .6); noise(.4, 3000, 1200, .3); },
   fall: () => tone(700, .9, 'triangle', .3, 90),
   glide: () => { seq([72, 76, 79, 84, 88], .07, .3, 'triangle', .2); noise(1.4, 500, 1600, .25); },
+  coin: () => seq([83, 90], .05, .16, 'triangle', .22),
+  rocket: () => { noise(1.6, 200, 3200, .7, 0, seOut, .6); tone(90, 1.2, 'sawtooth', .2, 520); seq([67, 72, 76, 79, 84], .07, .25, 'square', .09); },
+  hunter: () => { tone(300, 1, 'sawtooth', .13, 900); seq([76, 82, 76, 82, 76, 82], .11, .12, 'square', .08); },
+  boom: () => { noise(1, 500, 70, 1, 0, seOut, .5); tone(120, .7, 'sine', .5, 35); },
+  cloud: () => { seq([84, 79, 76, 72, 67], .16, .45, 'sine', .2); noise(1, 600, 250, .2); },
   slide: () => { noise(1.3, 700, 2600, .5, 0, seOut, .6); seq([74, 78, 81, 86], .06, .25, 'triangle', .18); },
   pipe: () => { noise(1, 160, 700, .7, 0, seOut, 2); seq([50, 57, 62, 69], .09, .35, 'triangle', .25); },
   tube: () => { seq([86, 83, 78, 74], .1, .5, 'sine', .15); noise(.6, 1200, 400, .3); },
@@ -1016,7 +1061,8 @@ function music() {   // 少し先の音を予約し続けて曲にする
 const isTouch = matchMedia('(pointer:coarse)').matches;
 document.body.classList.toggle('tc', isTouch);
 const G = { mode:'menu', paused:false, time:0, t:0, gp:false, pts:null };   // mode: menu → count → race → end
-const sel = { ch: 0, co: 0, lv: 0, cpu: 1, ...load('sel', {}) };
+const sel = { ch: 0, co: 0, lv: 0, cpu: 2, ...load('sel', {}) };
+if (!sel.v) { if (sel.cpu === 1) sel.cpu = 2; sel.v = 2; }   // 前の版の「CPUあり」は「ふつう」にする
 // オンライン対戦の状態(on: 部屋に入っている / roster: 出走表 / hold: 全員の準備待ち)
 const NET = { on:false, host:false, players:[], roster:null, hold:false, me:'', code:'' };
 let karts = [], player = null, traps = [], shots = [], order = [];
@@ -1054,7 +1100,7 @@ const lapOf = k => clamp(Math.floor(k.prog / T.n) + 1, 1, LAPS);
 function setupRace() {
   karts.forEach(k => { scene.remove(k.m.root); k.m.bubble.material.dispose(); if (k.tag) { k.tag.material.map.dispose(); k.tag.material.dispose(); } }); traps.concat(shots).forEach(o => scene.remove(o.o));
   karts = []; traps = []; shots = [];
-  boxes.forEach(b => { b.wait = 0; b.o.visible = true; });
+  boxes.forEach(b => { b.wait = 0; b.o.visible = true; }); coins.forEach(c => { c.wait = 0; });
   const others = CHARS.map((_, i) => i).filter(i => i !== sel.ch), lv = LEVELS[sel.lv];
   const total = NET.roster ? NET.roster.length : sel.cpu ? 8 : 1, mySlot = sel.cpu ? 5 : 0;
   for (let s = 0; s < total; s++) {
@@ -1063,8 +1109,8 @@ function setupRace() {
     const back = 5 + s * 3.2, lat = s % 2 ? 3.6 : -3.6, p = at(-back, lat), m = makeKart(ci);
     scene.add(m.root);
     karts.push({ n: s, name: en ? en.name : '', owner: en ? en.id : '', remote, ci, c, m, me, auto: !human, x: p.x, z: p.z, y: p.y, gy: p.y, head: yawAt(-back), dir: yawAt(-back), speed: 0, i: (Math.round(-back) + T.n) % T.n, prog: -back, lat,
-      base: BASE_SPEED * lv.v * c.sp * (human ? 1 : lv.ai * (1.025 - s * .008)), steer: 0, drift: 0, ang: 0, charge: 0, boost: 0, spin: 0, fall: 0, glide: false, safe: 0, shield: 0, h: 0, vh: 0, jump: false,
-      item: null, count: 0, roll: 0, think: 0, lane: lat, laneWait: 0, pitch: 0, yawV: 0, turnW: 0, done: 0, skill: 1 - s * .03, inp: { up:0, down:0, steer:0, drift:0 } });
+      base: BASE_SPEED * lv.v * c.sp * (human ? 1 : cpuP().ai * (1.025 - s * .008)), steer: 0, drift: 0, ang: 0, charge: 0, boost: 0, spin: 0, fall: 0, glide: false, safe: 0, shield: 0, h: 0, vh: 0, jump: false,
+      item: null, count: 0, roll: 0, think: 0, lane: lat, laneWait: 0, pitch: 0, yawV: 0, turnW: 0, done: 0, coin: 0, rocket: 0, slow: 0, inp: { up:0, down:0, steer:0, drift:0 } });
   }
   player = karts.find(k => k.me); karts.forEach(k => { if (k.remote && k.name) nameTag(k); }); order = karts.slice(); dashReady = false; resetHazards();
 }
@@ -1087,24 +1133,46 @@ const boost = (k, t, pow = .36) => { k.pow = k.boost > 0 ? Math.max(k.pow || 0, 
 const leadProg = () => NET.roster ? Math.max(...karts.filter(k => k.owner).map(k => k.prog)) : player.prog;   // 先頭の人間の位置
 function hurt(k) {
   if (k.remote || k.fall > 0) return;   // ほかの人のカートの当たり判定は、その人のブラウザが行う
-  if (k.safe > 0) return;
+  if (k.safe > 0 || k.rocket > 0) return;
   if (k.shield > 0) { k.shield = 0; k.safe = 1; burst(k, ['#5fdcff', '#fff']); return; }
-  k.spin = 1.15; k.safe = 2.8; k.speed *= .4; k.drift = 0; k.charge = 0; k.boost = 0; burst(k, ['#ffd21f', '#f0383f', '#fff']); if (near(k)) SFX.hit();
+  k.spin = 1.15; k.safe = 2.8; loseCoin(k); k.speed *= .4; k.drift = 0; k.charge = 0; k.boost = 0; burst(k, ['#ffd21f', '#f0383f', '#fff']); if (near(k)) SFX.hit();
 }
+const addCoin = (k, n) => { k.coin = clamp(k.coin + n, 0, COIN_MAX); };
+function loseCoin(k) { if (k.coin > 0) burst(k, ['#ffd21f', '#ffe97a'], 8); addCoin(k, -2); }   // スピンや落下で2枚なくす
 const near = k => k.me || Math.hypot(k.x - player.x, k.z - player.z) < 40;
 
 function pickItem(k) {
-  const r = order.indexOf(k), table = r < 2 ? ['glue','glue','shield','dash'] : r < 5 ? ['dash','dash','ball','ball','glue','shield'] : ['dash3','dash3','ball','dash','shield'];
-  return table[Math.floor(Math.random() * table.length)];
+  if (karts.length === 1) return Math.random() < .5 ? 'dash' : 'coin';   // タイムアタック
+  const r = order.indexOf(k), rel = r / (karts.length - 1);
+  let t = r === 0 ? 0 : rel <= .3 ? 1 : rel <= .6 ? 2 : rel < 1 ? 3 : 4;
+  if (r > 0 && (order[0].prog - k.prog) * T.gap < 45) t = Math.min(t, 2);   // 1位のすぐ後ろにいるときは、強すぎるアイテムを出さない
+  const table = { ...ITEM_TABLE[t] }; if (shots.some(s => s.hunter)) delete table.hunter;   // トップハンターは同時に1つだけ
+  let q = Math.random() * Object.values(table).reduce((a, b) => a + b, 0);
+  for (const n in table) { q -= table[n]; if (q < 0) return n; }
+  return 'dash';
 }
 const ballGeo = bake([[BALL,'#ff5aa5',0,0,0,1.1,1.1,1.1],[BALL,'#ffffff',.4,.35,.85,.34,.34,.22],[BALL,'#ffffff',-.4,.35,.85,.34,.34,.22],[BALL,'#1d2340',.38,.35,1.02,.16,.18,.1],[BALL,'#1d2340',-.38,.35,1.02,.16,.18,.1]]);
 const glueGeo = bake([[BALL,'#a04be0',0,.1,0,1.7,.32,1.5],[BALL,'#a04be0',1.2,.08,.6,.8,.24,.7],[BALL,'#b768f0',-.3,.4,0,.8,.5,.7],[BALL,'#e2bdff',-.45,.72,.25,.2,.16,.2]]);
 function spawnGlue(k, e) { const o = new THREE.Mesh(glueGeo, vmat); o.position.set(e.x, k.gy + .02, e.z); o.scale.setScalar(1.15); scene.add(o); traps.push({ o, id: e.id, i: ((Math.round(e.i) % T.n) + T.n) % T.n, lat: e.lat, owner: k, age: 0 }); if (near(k)) SFX.drop(); if (traps.length > 24) scene.remove(traps.shift().o); }
+const hunterGeo = bake([[CYL,'#6a3fc4',0,0,0,.95,3,.95,Math.PI / 2], [BALL,'#6a3fc4',0,0,1.5,.95,.95,1.2], [CONE,'#f0383f',0,0,-2.2,1.5,1.3,1.5,Math.PI / 2], [BALL,'#ffffff',.5,.35,2.1,.34,.38,.25], [BALL,'#ffffff',-.5,.35,2.1,.34,.38,.25], [BALL,'#1d2340',.5,.33,2.32,.17,.2,.1], [BALL,'#1d2340',-.5,.33,2.32,.17,.2,.1], [CYL,'#ffd21f',0,1.15,.3,.75,.4,.75], ...[0,1,2,3,4].map(n => [CONE,'#ffd21f',Math.cos(n*1.257)*.62,1.6,.3+Math.sin(n*1.257)*.62,.24,.8,.24])]);
+const rocketGeo = bake([[BALL,'#ffffff',0,.95,0,1.5,1.15,3.1], [CONE,'#f0383f',0,.95,3,1.05,2,.85,Math.PI / 2], [BOX,'#f0383f',1.7,.8,-1.7,1.6,.2,1.5,0,.5], [BOX,'#f0383f',-1.7,.8,-1.7,1.6,.2,1.5,0,-.5], [CYL,'#8d93ab',0,.95,-3,.75,.7,.65,Math.PI / 2], [BALL,'#35c8f5',1.35,1.15,.9,.25,.4,.5], [BALL,'#35c8f5',-1.35,1.15,.9,.25,.4,.5], [BOX,'#ffd21f',0,1.02,.1,3.04,.25,1.1]]);
+const cloudGeo = bake([[LOW,'#dfe6ff',0,0,0,1.1,.65,.8], [LOW,'#f3f6ff',.8,-.1,0,.7,.45,.6], [LOW,'#cdd7fb',-.8,-.1,0,.7,.45,.6], [BOX,'#1d2340',.35,0,.8,.35,.08,.08], [BOX,'#1d2340',-.35,0,.8,.35,.08,.08]]);
+function spawnHunter(k, e) { const o = new THREE.Mesh(hunterGeo, vmat); o.castShadow = true; scene.add(o); const t = karts[e.to]; if (!t) return scene.remove(o); shots.push({ o, hunter: true, i: e.i, lat: e.lat, owner: k, target: t, age: 0 }); if (near(k) || t.me) SFX.hunter(); }
+// ねむけ雲:使った人より前にいる全員を、少しの間おそくする(バリアで防げる)
+function sleepAll(k) {
+  for (const t of karts) { if (t === k || t.remote || t.done || t.prog <= k.prog || t.rocket > 0 || t.safe > 0 || t.fall > 0) continue; if (t.shield > 0) { t.shield = 0; t.safe = 1; continue; } t.slow = 3.5; t.boost = 0; }
+  if (k.me || player.prog > k.prog) SFX.cloud();
+}
 function spawnBall(k, e) { const o = new THREE.Mesh(ballGeo, vmat); o.castShadow = true; scene.add(o); shots.push({ o, i: e.i, lat: e.lat, owner: k, target: karts[e.to] || null, age: 0 }); if (near(k)) SFX.shot(); }
 function useItem(k) {
-  if (!k.item || k.roll > 0 || k.spin > 0 || k.fall > 0 || G.mode !== 'race' || G.paused || (k.me && k.auto)) return;
-  const it = k.item;
-  if (it === 'dash' || it === 'dash3') boost(k, 1.3);
+  if (!k.item || k.roll > 0 || k.spin > 0 || k.fall > 0 || k.rocket > 0 || G.mode !== 'race' || G.paused || (k.me && k.auto)) return;
+  const it = k.item.replace('3', ''), first = order[0] === k;
+  if (first && (it === 'hunter' || it === 'cloud')) { if (k.me) { SFX.bump(); hint('1位のときは使えません'); } return; }
+  if (it === 'dash') boost(k, 1.3);
+  if (it === 'coin') { addCoin(k, 2); if (k.me) SFX.coin(); }
+  if (it === 'rocket') { k.rocket = ROCKET_TIME; k.slow = 0; k.drift = 0; k.charge = 0; k.glide = k.jump = false; if (near(k)) SFX.rocket(); }
+  if (it === 'cloud') { sleepAll(k); tell({ k:'cloud', o: k.n }); }
+  if (it === 'hunter') { const e = { k:'hunter', o: k.n, i: k.prog + 2.2, lat: k.lat, to: order[0].n }; spawnHunter(k, e); tell(e); }
   if (it === 'shield') { k.shield = 7; if (k.me) SFX.shield(); }
   if (it === 'glue') { const e = { k:'glue', o: k.n, id: k.n + '-' + Math.random().toString(36).slice(2, 9), x: k.x - Math.sin(k.dir) * 3.6, z: k.z - Math.cos(k.dir) * 3.6, i: k.i, lat: k.lat }; spawnGlue(k, e); tell(e); }
   if (it === 'ball') { const r = order.indexOf(k), e = { k:'ball', o: k.n, i: k.prog + 2.2, lat: k.lat, to: r > 0 ? order[r - 1].n : -1 }; spawnBall(k, e); tell(e); }
@@ -1120,18 +1188,18 @@ function think(k, dt) {
   let lane = k.lane + clamp(T.cv[(T2 + 4) % T.n] * 130, -4, 4);
   const ahead = i => (i - k.i + T.n) % T.n;
   if (!k.item) for (const b of boxes) if (b.wait <= 0 && ahead(b.i) < 34 && Math.abs(b.lat - k.lat) < 4) { lane = b.lat; break; }
-  for (const t of traps) if (ahead(t.i) < 26 && Math.abs(t.lat - lane) < 3.2 && k.skill > .85) lane = t.lat + (t.lat > 0 ? -4.2 : 4.2);
+  for (const t of traps) if (ahead(t.i) < 26 && Math.abs(t.lat - lane) < 3.2 && cpuP().trap) lane = t.lat + (t.lat > 0 ? -4.2 : 4.2);
   // ギミックをよける:自分が着くころの位置を予想し、いちばん安全な左右の位置を選ぶ
-  if (T.zone[(k.i + 8) % T.n] === 4 && k.skill > .85) lane = 4.5;   // 動く歩道は前へ流れる側を選ぶ
+  if (T.zone[(k.i + 8) % T.n] === 4 && cpuP().trap) lane = 4.5;   // 動く歩道は前へ流れる側を選ぶ
   const danger = [];
-  for (const h of hazards) { const d = ahead(h.i) * T.gap; if (!h.on || h.gone > 0 || d > 75 || d < 1) continue; const t = d / (Math.max(k.speed, 10) + (h.type === 'foe' ? 19 * LEVELS[sel.lv].v : 0)); if (hazHigh(h, hazT + t) < 2.6) danger.push(hazLat(h, hazT + t)); }
+  for (const h of hazards) { const d = ahead(h.i) * T.gap; if (!h.on || h.gone > 0 || d > 75 * cpuP().look || d < 1) continue; const t = d / (Math.max(k.speed, 10) + (h.type === 'foe' ? 19 * LEVELS[sel.lv].v : 0)); if (hazHigh(h, hazT + t) < 2.6) danger.push(hazLat(h, hazT + t)); }
   if (danger.length) { let bestCost = 1e9, pickLane = lane; for (let q = -7; q <= 7; q += 1) { let cost = Math.abs(q - lane) * .15 + Math.abs(q - k.lat) * .1; for (const e of danger) cost += Math.max(0, 4.4 - Math.abs(q - e)) * 3; if (cost < bestCost) { bestCost = cost; pickLane = q; } } lane = pickLane; }
   const g = at(T2, clamp(lane, -W + 1.6 + narrow, W - 1.6 - narrow)), diff = wrap(k.head - Math.atan2(g.x - k.x, g.z - k.z));
   inp.steer = clamp(diff * 3, -1, 1); inp.drift = 0;
   let sharp = 0; for (let d = 0; d < 16; d += 3) sharp = Math.max(sharp, Math.abs(T.cv[(k.i + d) % T.n]));
   const vmax = 1.75 / Math.max(sharp, .001); inp.up = k.speed < vmax ? 1 : 0; inp.down = k.speed > vmax + 6 ? 1 : 0;
   k.vis = clamp(T.cv[(k.i + 3) % T.n] * 14, -.45, .45);
-  if (k.item && k.roll <= 0) { k.think -= dt; if (k.think <= 0) { if (!(k.item === 'ball' && order[0] === k) && !(k.item.startsWith('dash') && sharp > .025)) useItem(k); k.think = rnd(.8, 3); } }
+  if (k.item && k.roll <= 0 && !k.me) { k.think -= dt; if (k.think <= 0) { if (!(k.item.startsWith('ball') && order[0] === k) && !(k.item.startsWith('dash') && sharp > .025)) useItem(k); k.think = rnd(.8, 3); } }
 }
 
 // 1つ下の重さ:滑空中と海の中は、ふわっと落ちる
@@ -1145,19 +1213,41 @@ function stepFall(k, dt) {
   const p = at(i, 0); k.fall = 0; k.whole += add; k.i = i; k.x = p.x; k.z = p.z; k.head = k.dir = yawAt(i); k.speed = 0; k.h = 3; k.vh = 0; k.spin = 0; k.safe = 2.5; k.steer = 0; k.turnW = 0; locate(k); k.gy = groundY(k); k.y = k.gy + 3; if (k.me) camYaw = null;
 }
 function groundY(k) { const z = T.zone[k.i]; if (z === 1 || z === 2 || z > 4) return at(k.i + k.f, 0).y + bankAt(k.i + k.f, k.lat); return mix(at(k.i + k.f, 0).y, gridAt(T.H, k.x, k.z) + .1, smooth(W + .6, W + 2.6, Math.abs(k.lat))); }
+// 箱とコインを取る
+function collect(k) {
+  for (const b of boxes) if (b.wait <= 0 && Math.abs(b.i - k.i) <= 2 && Math.abs(b.lat - k.lat) < 2.1 && k.h < 3) { tell({ k:'box', b: boxes.indexOf(b) }); b.wait = BOX_WAIT; b.o.visible = false; burst(b.o.position, ['#ff5aa5', '#fff27a', '#fff'], 10); if (k.me) SFX.open(); if (!k.item && !k.done) { k.item = pickItem(k); k.count = k.item.endsWith('3') ? 3 : 1; k.roll = ITEM_WAIT; k.wasRoll = true; k.think = rnd(.8, 3.5); } }
+  for (const c of coins) if (c.wait <= 0 && Math.abs(c.i - k.i) <= 1 && Math.abs(c.lat - k.lat) < 1.9 && k.h < 3) { c.wait = COIN_WAIT; tell({ k:'coin', b: coins.indexOf(c) }); addCoin(k, 1); if (k.me) { SFX.coin(); puff(k.x, k.y + 2.4, k.z, '#ffe97a', .5, .4); } }
+}
+function goalCheck(k) {
+  // ゴール
+  if (!k.done && k.prog >= T.n * LAPS) { k.done = G.time; k.rocket = 0; if (k.me) { k.auto = true; k.drift = 0; finish(); } }
+}
+// 自動運転ロケット:道の真ん中を通って、谷も飛びこえる
+function stepRocket(k, dt) {
+  for (const n of ['boost', 'spin', 'safe', 'shield', 'roll']) k[n] = Math.max(0, k[n] - dt);
+  if (k.wasRoll && k.roll === 0) k.wasRoll = false;
+  k.rocket = Math.max(0, k.rocket - dt); k.steer = 0; k.turnW = 0; k.drift = 0; k.slow = 0; k.wall = 0; k.speed += (k.base * 1.6 - k.speed) * Math.min(1, dt * 4);
+  const np = k.prog + k.speed * dt / T.gap, lat = k.lat * Math.exp(-dt * 3), p = at(np, lat), a = at(np + 2, 0), b = at(np - 2, 0);
+  k.x = p.x; k.z = p.z; k.head += wrap(Math.atan2(a.x - b.x, a.z - b.z) - k.head) * Math.min(1, dt * 12); k.dir = k.head; locate(k);
+  k.gy = groundY(k); k.h += (1.3 - k.h) * Math.min(1, dt * 5); k.vh = 0; k.y = k.gy + k.h; k.wet = k.y < -.6;
+  if (k.rocket === 0) { for (let d = -1; d < 7; d++) if (T.zone[(k.i + d + T.n) % T.n] === 2) k.rocket = .05; if (k.rocket === 0) { k.safe = 1.2; boost(k, .5, .2); } }   // 谷の上では終わらない
+  collect(k); goalCheck(k);
+}
 function stepKart(k, dt) {
   if (k.fall > 0) return stepFall(k, dt);
+  if (k.rocket > 0) return stepRocket(k, dt);
   const inp = k.inp;
   if (k.auto) think(k, dt);
   else { inp.steer = clamp(steerT || key.r - key.l, -1, 1); inp.down = key.down; inp.up = key.down ? 0 : (isTouch || key.up); inp.drift = key.drift; }
-  for (const n of ['boost', 'spin', 'safe', 'shield', 'roll']) k[n] = Math.max(0, k[n] - dt);
-  if (k.me && k.roll === 0 && k.wasRoll) { k.wasRoll = false; SFX.box(); }
+  for (const n of ['boost', 'spin', 'safe', 'shield', 'roll', 'slow']) k[n] = Math.max(0, k[n] - dt);
+  if (k.me && k.roll === 0 && k.wasRoll) { k.wasRoll = false; SFX.box(); if (k.item) hint(ITEMS[k.item][0]); }
   k.steer += clamp(inp.steer - k.steer, -dt * 7, dt * 7);
 
   // 速度
   const off = Math.abs(k.lat) > W + 1.4 && k.h <= 0;
   let max = k.base;
-  if (k.auto && !k.done) max *= 1 + clamp((leadProg() - k.prog) / T.n * .9, -LEVELS[sel.lv].wait, .07);  // 差が開きすぎないように調整
+  if (k.auto && !k.done) max *= 1 + clamp((leadProg() - k.prog) / T.n * .9, -cpuP().wait, cpuP().chase);  // 差が開きすぎないように調整
+  max *= 1 + k.coin * COIN_UP; if (k.slow > 0) max *= .68;
   if (k.boost > 0) max *= 1 + k.pow; else if (off) max *= .5;
   if (T.wet[k.i]) max *= .95; if (k.glide) max *= 1.12;
   if (k.done) max *= .7;
@@ -1203,22 +1293,28 @@ function stepKart(k, dt) {
   // 高さとジャンプ
   k.gy = groundY(k);
   if (k.glide && zone === 2 && k.h < 1.4 && k.vh < 0) { k.h = 1.4; k.vh = 0; }   // 谷をわたりきるまでは落ちない
-  if (open && k.h <= .05 && k.vh <= 0 && (zone === 2 || Math.abs(k.lat) > W + 1.1)) { k.fall = 1.25; k.vh = 0; k.wetHit = false; k.drift = 0; k.charge = 0; k.boost = 0; k.jump = k.glide = false; if (k.me) { SFX.fall(); say('落ちた!', 1); } return; }
+  if (open && k.h <= .05 && k.vh <= 0 && (zone === 2 || Math.abs(k.lat) > W + 1.1)) { k.fall = 1.25; loseCoin(k); k.vh = 0; k.wetHit = false; k.drift = 0; k.charge = 0; k.boost = 0; k.jump = k.glide = false; if (k.me) { SFX.fall(); say('落ちた!', 1); } return; }
   const wasWet = k.wet; k.wet = k.gy + k.h < -.6; if (k.wet !== wasWet && wasWet !== undefined && near(k)) { burst(k, ['#ffffff', '#bdeaff', '#7cd0ff'], 26); SFX.splash(); }
   if (k.h > 0 || k.vh > 0) { k.h += k.vh * dt; k.vh -= gravity(k) * dt; if (k.h <= 0) { k.h = 0; k.vh = 0; k.glide = false; if (k.jump) { k.jump = false; if (k.me) SFX.land(); boost(k, .6, .22); burst(k, ['#ffd21f', '#fff'], 8); } } }
   k.y = k.gy + k.h;
 
   // ダッシュ板・ジャンプ台・箱・わな
   for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < .8) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 11.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
-  for (const b of boxes) if (b.wait <= 0 && Math.abs(b.i - k.i) <= 2 && Math.abs(b.lat - k.lat) < 2.1 && k.h < 3) { tell({ k:'box', b: boxes.indexOf(b) }); b.wait = BOX_WAIT; b.o.visible = false; burst(b.o.position, ['#ff5aa5', '#fff27a', '#fff'], 10); if (k.me) SFX.open(); if (!k.item && !k.done) { k.item = pickItem(k); k.count = k.item === 'dash3' ? 3 : 1; k.roll = ITEM_WAIT; k.wasRoll = true; k.think = rnd(.8, 3.5); } }
+  collect(k);
   for (let n = traps.length - 1; n >= 0; n--) { const t = traps[n]; if (k.h < .8 && Math.hypot(t.o.position.x - k.x, t.o.position.z - k.z) < 2.3 && (t.age > .7 || t.owner !== k)) { hurt(k); tell({ k:'trap', id: t.id }); scene.remove(t.o); traps.splice(n, 1); } }
 
-  // ゴール
-  if (!k.done && k.prog >= T.n * LAPS) { k.done = G.time; if (k.me) { k.auto = true; k.drift = 0; finish(); } }
+  goalCheck(k);
 }
 function stepShots(dt) {
   for (let n = shots.length - 1; n >= 0; n--) {
-    const s = shots[n]; s.age += dt; const before = s.i; s.i += 76 * dt / T.gap;
+    const s = shots[n]; s.age += dt;
+    if (s.hunter) {   // 1位を追いかけ、追いついたら爆発する
+      const t = s.target, gap = (t.prog - s.i) * T.gap; s.i += Math.max(0, Math.min(gap, Math.max(105, t.speed + 45) * dt)) / T.gap; s.lat += (gap < 60 ? t.lat - s.lat : -s.lat) * Math.min(1, dt * 4);
+      const p = at(s.i, s.lat, mix(1.2, 5, smooth(5, 40, gap)) + (gap < 40 ? t.h : 0)); s.o.position.copy(p); s.o.rotation.set(0, yawAt(s.i), Math.sin(s.age * 9) * .25); puff(p.x, p.y, p.z, Math.random() < .5 ? '#c9a6ff' : '#ffd21f', .6, .5, 0, 0, 0);
+      const hit = gap < 2.5; if (hit) { burst(s.o.position, ['#ffd21f', '#f0383f', '#6a3fc4', '#fff'], 34); if (near(t)) SFX.boom(); for (const k of karts) if (k === t || (k !== s.owner && Math.hypot(k.x - t.x, k.z - t.z) < 4.5)) hurt(k); }
+      if (hit || t.done || s.age > 30) { scene.remove(s.o); shots.splice(n, 1); } continue;
+    }
+    const before = s.i; s.i += 76 * dt / T.gap;
     if (s.target && !s.target.done) s.lat += clamp(s.target.lat - s.lat, -14 * dt, 14 * dt);
     const p = at(s.i, s.lat, 1.1); s.o.position.copy(p); s.o.rotation.set(0, yawAt(s.i), Math.sin(s.age * 14) * .3); puff(p.x, p.y, p.z, '#ffb4d8', .4, .35, 0, 0, 0);
     let dead = s.age > 6;
@@ -1231,7 +1327,7 @@ function step(dt) {
     if (NET.hold) return;
     const b = Math.ceil(G.t); G.t -= dt; const a = Math.ceil(G.t);
     if (a !== b && a > 0 && a <= 3) SFX.count();
-    if (G.t <= 0) { G.mode = 'race'; G.time = 0; SFX.go(); if (dashReady) boost(player, 1.4); }
+    if (G.t <= 0) { G.mode = 'race'; G.time = 0; SFX.go(); if (dashReady) boost(player, 1.4); karts.forEach(k => { if (k.auto && !k.me && !k.remote && Math.random() < cpuP().start) boost(k, 1.2); }); }
     return;
   }
   if (G.mode !== 'race' && G.mode !== 'end' && !(NET.roster && G.mode === 'result')) return;
@@ -1244,8 +1340,9 @@ function step(dt) {
   // カート同士のぶつかり
   for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) {
     const p = karts[a], q = karts[b], dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || .01;
-    if (d < 2.3 && Math.abs(p.h - q.h) < 2) { const o = (2.3 - d) / 2 / d; if (!p.remote) { p.x -= dx * o; p.z -= dz * o; } if (!q.remote) { q.x += dx * o; q.z += dz * o; } if ((p.me || q.me) && clock > bumpAt) { SFX.bump(); bumpAt = clock + .4; } if (p.shield > 0 && q.shield <= 0) hurt(q); else if (q.shield > 0 && p.shield <= 0) hurt(p); }
+    if (d < 2.3 && Math.abs(p.h - q.h) < 2) { const o = (2.3 - d) / 2 / d; if (!p.remote) { p.x -= dx * o; p.z -= dz * o; } if (!q.remote) { q.x += dx * o; q.z += dz * o; } if ((p.me || q.me) && clock > bumpAt) { SFX.bump(); bumpAt = clock + .4; } if (p.rocket > 0 && !(q.rocket > 0)) hurt(q); else if (q.rocket > 0 && !(p.rocket > 0)) hurt(p); else if (p.shield > 0 && q.shield <= 0) hurt(q); else if (q.shield > 0 && p.shield <= 0) hurt(p); }
   }
+  for (const c of coins) if (c.wait > 0) c.wait -= dt;
   for (const b of boxes) if (b.wait > 0) { b.wait -= dt; if (b.wait <= 0) b.o.visible = true; }
   order = karts.slice().sort((a, b) => a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.prog - a.prog);
   if (G.mode === 'race' && lapOf(player) > lapBefore) { (lapOf(player) === LAPS ? SFX.final : SFX.lap)(); say(lapOf(player) === LAPS ? 'ファイナルラップ!' : lapOf(player) + '周目', 1.6); }
@@ -1333,6 +1430,7 @@ $('bGP').textContent = `グランプリ(${COURSES.length}コース)`;
 const K = t => `<kbd>${t}</kbd>`;
 $('keys').innerHTML = (isTouch ? [['曲がる', '左下のハンドルを左右にすべらせる'], ['アクセル', '走り出したら自動'], ['ブレーキ', K('ブレーキ')], ['アイテム', K('アイテム')]]
   : [['曲がる', K('←') + K('→')], ['アクセル', K('↑') + ' を押し続ける'], ['ブレーキ', K('↓')], ['アイテム', K('スペース')], ['一時停止', K('P')]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('items').innerHTML = Object.keys(ITEMS).map(n => `<dt>${ICON[n].replace('>N<', '>3<')}${ITEMS[n][0]}</dt><dd>${ITEMS[n][1]}</dd>`).join('');
 $('dkey').innerHTML = isTouch ? K('ドリフト') + ' を押し続ける' : K('Shift') + '(または ' + K('Z') + ')を押し続ける';
 $('dang').innerHTML = isTouch ? 'ハンドルの左右' : K('←') + K('→');
 $('dash1').innerHTML = `スタート前に「1」が出たら ${isTouch ? K('アクセル') : K('↑')} を押すとスタートダッシュ`;
@@ -1345,24 +1443,24 @@ function drawMapBase() {
   for (const [w, c] of [[24, '#1d2340'], [14, '#fff']]) { g.beginPath(); T.p.forEach(p => g.lineTo(...mapXY(p.x, p.z))); g.closePath(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
   const [x, y] = mapXY(T.p[0].x, T.p[0].z); g.fillStyle = '#f0383f'; g.fillRect(x - 3, y - 13, 6, 26);
 }
-let alertAt = 0, tickAt = 0;
+let alertAt = 0, tickAt = 0, hintT = 0, hintS = ''; const hint = s => { hintS = s; hintT = clock + 1.6; };   // 画面の上に短く出す文
 const cache = {}; const setHTML = (id, s) => { if (cache[id] !== s) { cache[id] = s; $(id).innerHTML = s; } };
 function hud(dt) {
   if ($('hud').hidden) return;
   const p = player, r = order.indexOf(p) + 1;
-  setHTML('rank', karts.length > 1 ? `${r}<small>位</small>` : ''); setHTML('lap', `${lapOf(p)}/${LAPS}周<br>${fmt(p.done || (G.mode === 'count' ? 0 : G.time))}`);
+  setHTML('rank', karts.length > 1 ? `${r}<small>位</small>` : ''); setHTML('lap', `${lapOf(p)}/${LAPS}周 <i>${ICON.coin}</i>${p.coin}<br>${fmt(p.done || (G.mode === 'count' ? 0 : G.time))}`);
   setHTML('spd', `${Math.round(Math.abs(p.speed) * 2.4)}<small> km/h</small>`);
-  const names = ['dash', 'ball', 'glue', 'shield']; let ic = '';
-  if (p.item) ic = p.roll > 0 ? ICON[names[Math.floor(p.roll * 12) % 4]] : p.item === 'dash3' ? (p.count > 1 ? ICON.dash3.replace('>N<', `>${p.count}<`) : ICON.dash) : ICON[p.item];
+  const names = Object.keys(ITEMS); let ic = '';
+  if (p.item) ic = p.roll > 0 ? ICON[names[Math.floor(p.roll * 24) % names.length]].replace('>N<', '>3<') : p.item.endsWith('3') ? (p.count > 1 ? ICON[p.item].replace('>N<', `>${p.count}<`) : ICON[p.item.slice(0, -1)]) : ICON[p.item];
   setHTML('slot', ic);
-  const chased = shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - yawAt(p.i)) < -.3;
+  const hunted = shots.some(s => s.hunter && s.target === p), chased = hunted || shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - yawAt(p.i)) < -.3;
   if (chased && clock > alertAt) { SFX.alert(); alertAt = clock + .45; }
   if (p.roll > 0 && clock > tickAt) { SFX.tick(); tickAt = clock + .08; }
   // 前から来る敵が近づいたら知らせる
   let front = false;
   if (G.mode === 'race') for (const h of hazards) if (h.type === 'foe') { const d = h.on && h.gone <= 0 ? (h.i - p.i + T.n) % T.n * T.gap : 999; if (d < 110 && d > 4) { front = true; if (!h.warned) { h.warned = true; SFX.warn(); } } else h.warned = false; }
   $('touch').classList.toggle('cnt', G.mode === 'count');
-  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : view.rot && G.t > 3 ? 'スマホを横に持ってね' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : chased ? 'うしろからボールが来ている!' : front ? `前から${T.wet[p.i] ? 'フグ' : T.co.enemyName}が来る!` : '');
+  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : view.rot && G.t > 3 ? 'スマホを横に持ってね' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? 'トップハンターにねらわれている!' : chased ? 'うしろからボールが来ている!' : front ? `前から${T.wet[p.i] ? 'フグ' : T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
   if (G.mode === 'count' && G.t <= 3) { const n = String(Math.ceil(G.t)); if ($('big').textContent !== n) say(n, 1.1); }
   if (G.mode === 'race' && G.time < .1 && $('big').textContent !== 'GO!') say('GO!', .9);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('big').textContent = ''; }
@@ -1385,11 +1483,13 @@ function poseKart(k, dt) {
   k.roll2 = (k.roll2 || 0) + k.speed * dt * 1.9; m.wheels.forEach((w, n) => { w.rotation.set(k.roll2, n < 2 ? -k.steer * .4 : 0, 0); });
   m.body.position.y = k.speed > 2 ? Math.sin(clock * 38 + k.ci) * .02 : Math.sin(clock * 9 + k.ci) * .025;
   m.wing.visible = !!k.glide; if (m.wing.visible) m.tilt.rotation.z -= k.steer * .35;
+  m.rocket.visible = k.rocket > 0; m.sleep.visible = k.slow > 0; m.sleep.position.y = 3.9 + Math.sin(clock * 4) * .15;
   m.bubble.visible = k.shield > 0 && (k.shield > 1.5 || Math.sin(clock * 25) > 0);
   if (dt <= 0 || G.mode === 'menu') return;
   const bx = k.x - fx * 1.1, bz = k.z - fz * 1.1, rx = -Math.cos(k.head), rz = Math.sin(k.head);
   if (k.drift && k.h <= 0) for (const s of [-1, 1]) { const c = k.charge > 1.7 ? '#ff8a1c' : k.charge > .75 ? '#4fd2ff' : '#ffffff'; puff(bx + rx * s, k.y + .3, bz + rz * s, c, k.charge > .75 ? .28 : .3, .3, rnd(-3, 3), rnd(1, 5), rnd(-3, 3)); }
-  if (k.boost > 0) for (const s of [-.4, .4]) puff(bx + rx * s, k.y + .75, bz + rz * s, Math.random() < .5 ? '#ffd21f' : '#ff5a1c', .42, .22, 0, 0, 0);
+  if (k.rocket > 0) for (const s of [-.3, .3]) puff(bx - fx * 1.3 + rx * s, k.y + 1, bz - fz * 1.3 + rz * s, Math.random() < .5 ? '#ffd21f' : '#ff5a1c', .5, .25, 0, 0, 0);
+  else if (k.boost > 0) for (const s of [-.4, .4]) puff(bx + rx * s, k.y + .75, bz + rz * s, Math.random() < .5 ? '#ffd21f' : '#ff5a1c', .42, .22, 0, 0, 0);
   else if (k.h <= 0 && k.speed > 8 && (T.zone[k.i] === 7 || (T.co.river && k.i > T.co.river[0] * T.n && k.i < T.co.river[1] * T.n)) && Math.random() < .6) puff(bx + rnd(-1, 1), k.y + .3, bz + rnd(-1, 1), Math.random() < .5 ? '#ffffff' : '#9fe4ff', .45, .45, rnd(-4, 4), rnd(3, 7), rnd(-4, 4));
   else if (T.wet[k.i] && k.speed > 5 && Math.random() < .25) puff(bx, k.y + 1, bz, '#d8f6ff', .3, .9, 0, 7, 0);
   else if (Math.abs(k.lat) > W + 1.4 && k.h <= 0 && k.speed > 8 && Math.random() < .5) puff(bx, k.y + .3, bz, T.co.ground[1], .5, .5, 0, 3, 0);
@@ -1421,11 +1521,13 @@ function moveCamera(dt) {
   }
   if (T.wet[p.i] && p.y < -.3) camP.y = mix(camP.y, Math.min(camP.y, -.6), smooth(-.3, -2.2, p.y));   // 海の中ではカメラも水面の下に
   camera.position.copy(camP); camera.lookAt(camL);
-  fov += (((port ? 76 : 62) + (p.boost > 0 ? 13 : 0)) - fov) * Math.min(1, dt * 5); camera.fov = fov; camera.updateProjectionMatrix();
+  fov += (((port ? 76 : 62) + (p.boost > 0 || p.rocket > 0 ? 13 : 0)) - fov) * Math.min(1, dt * 5); camera.fov = fov; camera.updateProjectionMatrix();
 }
+const cObj = new THREE.Object3D();
 function draw(dt) {
   clock += dt;
   karts.forEach(k => poseKart(k, dt)); stepParts(dt); moveCamera(dt);
+  coins.forEach((c, i) => { cObj.position.copy(at(c.i, c.lat, 1.35 + bankAt(c.i, c.lat))); cObj.rotation.y = clock * 3 + i * .3; cObj.scale.setScalar(c.wait > 0 ? 0 : 1); cObj.updateMatrix(); coinM.setMatrixAt(i, cObj.matrix); }); coinM.instanceMatrix.needsUpdate = true;
   boxes.forEach((b, i) => { b.o.rotation.y = clock * 1.8 + i; b.o.position.y = b.y + Math.sin(clock * 2.5 + i) * .2; });
   spinners.forEach((b, i) => { b.position.y = b.userData.y + Math.sin(clock * .5 + i) * 2.5; });
   seaMesh.material.map.offset.set(clock * .02, clock * .03); T.sky.position.copy(camera.position);
@@ -1467,7 +1569,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 4;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 5;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1549,7 +1651,7 @@ function guestGet(d) {
   if (d.t === 'lobby' && Array.isArray(d.players)) {
     clearTimeout(NET.timer); const first = !NET.on; NET.on = true; NET.racing = !!d.racing;
     NET.players = d.players.slice(0, 8).map(p => ({ id: String(p.id), name: clean(p.name), ch: int(p.ch, 7) }));
-    NET.co = int(d.co, COURSES.length - 1); NET.lv = int(d.lv, 2); NET.cpu = int(d.cpu, 1);
+    NET.co = int(d.co, COURSES.length - 1); NET.lv = int(d.lv, 2); NET.cpu = int(d.cpu, CPU.length - 1);
     if (first || d.back) { note(''); backToLobby(); } else if (!NET.roster) drawLobby();
   }
   if (d.t === 'start' && Array.isArray(d.roster) && d.roster.length > 0 && d.roster.length <= 8) prepare(d.roster, int(d.co, COURSES.length - 1), int(d.lv, 2));
@@ -1569,7 +1671,7 @@ function drawLobby() {
   $('oChars').innerHTML = CHARS.map((c, i) => `<button class="pick ${i === sel.ch ? 'on' : ''}" data-i="${i}" aria-label="${c.name}"><img alt="" src="${faces[i]}"></button>`).join('');
   const row = (id, arr, v) => { $(id).innerHTML = arr.map((o, i) => `<button class="pick ${i === v ? 'on' : ''}" data-i="${i}" ${NET.host ? '' : 'disabled'}>${o.name}</button>`).join(''); };
   row('oCourse', COURSES, NET.co); row('oLevel', LEVELS, NET.lv); row('oCpu', CPU, NET.cpu);
-  $('oStart').hidden = !NET.host; $('oWait').textContent = NET.host ? (NET.players.length < 2 ? '友達が入ると名前が出ます。CPUありなら、足りない分はCPUが走ります。' : '') : NET.racing ? 'レース中です。次のレースから参加できます。' : 'ホストがレースを始めるのを待っています。';
+  $('oStart').hidden = !NET.host; $('oWait').textContent = NET.host ? (NET.players.length < 2 ? '友達が入ると名前が出ます。CPUの強さを選ぶと、足りない分はCPUが走ります。' : '') : NET.racing ? 'レース中です。次のレースから参加できます。' : 'ホストがレースを始めるのを待っています。';
 }
 $('oChars').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel.ch = +b.dataset.i; refreshMenu(); if (NET.host) { NET.players[0].ch = sel.ch; lobby(); } else { send(NET.conn, { t:'hi', v: NET_VER, name: $('oName').value, ch: sel.ch }); drawLobby(); } };
 for (const [id, k] of [['oCourse', 'co'], ['oLevel', 'lv'], ['oCpu', 'cpu']]) $(id).onclick = e => { const b = e.target.closest('button'); if (!b || !NET.host) return; sel[k] = +b.dataset.i; refreshMenu(); lobby(); };
@@ -1594,7 +1696,7 @@ function sendGo() { clearTimeout(NET.goTimer); if (NET.host && NET.hold) { toAll
 function go() { if (!NET.hold) return; NET.hold = false; acc = 0; lastT = now(); G.t = 4.4; say(COURSES[sel.co].name, 1.3); }
 
 /* --- カートの位置を送る・受け取る --- */
-const F = ['x','z','head','dir','speed','prog','lat','steer','drift','ang','charge','boost','spin','shield','h','vh','jump','done','vis','glide','fall'];
+const F = ['x','z','head','dir','speed','prog','lat','steer','drift','ang','charge','boost','spin','shield','h','vh','jump','done','vis','glide','fall','coin','rocket','slow'];
 const pack = k => F.map(f => Math.round((+k[f] || 0) * 1000) / 1000);
 function applyState(k, a) {
   if (!Array.isArray(a) || a.length !== F.length || !a.every(Number.isFinite)) return;
@@ -1603,14 +1705,15 @@ function applyState(k, a) {
   if (v.spin > .5 && k.spin <= 0) { burst(k, ['#ffd21f', '#f0383f', '#fff']); if (near(k)) SFX.hit(); }
   k.ex = v.x - k.x; k.ez = v.z - k.z; if (Math.hypot(k.ex, k.ez) > 20) { k.x = v.x; k.z = v.z; k.ex = k.ez = 0; }
   k.eh = wrap(v.head - k.head); k.whole = Math.round(v.prog); k.i = ((k.whole % n) + n) % n;
-  for (const f of ['dir','speed','steer','drift','ang','charge','boost','spin','shield','vis']) k[f] = v[f];
+  for (const f of ['dir','speed','steer','drift','ang','charge','boost','spin','shield','vis','rocket','slow']) k[f] = v[f];
+  k.coin = int(v.coin, COIN_MAX);
   if (Math.abs(v.h - k.h) > 1 || v.h === 0) k.h = v.h; k.vh = v.vh; k.jump = !!v.jump; k.glide = !!v.glide; k.fall = v.fall; if (v.done && !k.done) k.done = v.done;
 }
 function stepRemote(k, dt) {   // 次のデータが届くまで、今の速さと向きで進めておく
   const q = Math.min(1, dt * 9), mx = (k.ex || 0) * q, mz = (k.ez || 0) * q, mh = (k.eh || 0) * q;
-  for (const n of ['boost', 'spin', 'shield']) k[n] = Math.max(0, k[n] - dt);
+  for (const n of ['boost', 'spin', 'shield', 'rocket', 'slow']) k[n] = Math.max(0, k[n] - dt);
   k.x += Math.sin(k.dir) * k.speed * dt + mx; k.z += Math.cos(k.dir) * k.speed * dt + mz; k.head += mh; k.ex -= mx; k.ez -= mz; k.eh -= mh;
-  locate(k); k.gy = groundY(k); if (k.fall > 0) { k.vh -= 40 * dt; k.h += k.vh * dt; } else if (k.h > 0) { k.h = Math.max(0, k.h + k.vh * dt); k.vh -= gravity(k) * dt; } k.y = k.gy + k.h;
+  locate(k); k.gy = groundY(k); if (k.fall > 0) { k.vh -= 40 * dt; k.h += k.vh * dt; } else if (k.h > 0 && !(k.rocket > 0)) { k.h = Math.max(0, k.h + k.vh * dt); k.vh -= gravity(k) * dt; } k.y = k.gy + k.h;
 }
 // できごと(アイテムを使った、箱を取った など)を伝える
 function tell(e) { if (!NET.on || !NET.roster) return; if (NET.host) toAll({ t:'e', e, s: player.n }); else send(NET.conn, { t:'e', e }); }
@@ -1620,6 +1723,9 @@ function applyEvent(e, slot) {
   if (e.k === 'trap') { const n = traps.findIndex(t => t.id === e.id); if (n >= 0) { scene.remove(traps[n].o); traps.splice(n, 1); } }
   if (e.k === 'haz' && hazards[e.b]) { burst(hazards[e.b].o.position, ['#ffd21f', '#ffffff', '#f0383f'], 18); hazards[e.b].gone = 5; }
   if (e.k === 'glue' && Number.isFinite(e.x + e.z + e.i + e.lat) && karts[e.o]) spawnGlue(karts[e.o], e);
+  if (e.k === 'coin' && coins[e.b]) coins[e.b].wait = COIN_WAIT;
+  if (e.k === 'cloud' && karts[e.o]) sleepAll(karts[e.o]);
+  if (e.k === 'hunter' && Number.isFinite(e.i + e.lat) && karts[e.o]) spawnHunter(karts[e.o], e);
   if (e.k === 'ball' && Number.isFinite(e.i + e.lat) && karts[e.o]) spawnBall(karts[e.o], e);
 }
 function netTick() {
@@ -1657,7 +1763,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '7';
+const VERSION = '8';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
@@ -1668,7 +1774,7 @@ async function checkVersion() {
 }
 function boot() {
   checkVersion();
-  if (!CHARS[sel.ch]) sel.ch = 0; if (!COURSES[sel.co]) sel.co = 0; if (!LEVELS[sel.lv]) sel.lv = 0; if (!CPU[sel.cpu]) sel.cpu = 1;
+  if (!CHARS[sel.ch]) sel.ch = 0; if (!COURSES[sel.co]) sel.co = 0; if (!LEVELS[sel.lv]) sel.lv = 0; if (!CPU[sel.cpu]) sel.cpu = 2;
   makeFaces(); buildWorld(sel.co); refreshMenu(); show(false); $('load').hidden = true;
   const room = new URLSearchParams(location.search).get('room'); if (room && !IN_CLAUDE) { $('bOnline').onclick(); $('oCode').value = room.slice(0, 6); }
   requestAnimationFrame(t => { lastT = performance.now(); loop(t); });
