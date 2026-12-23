@@ -197,8 +197,8 @@ const $ = id => document.getElementById(id);
 if (!window.THREE) $('load').textContent = '3D表示の部品を読み込めませんでした。通信を確認して、ページを開き直してください。';
 
 /* ===== 1. 設定(ここの数字を変えるとゲームの調整ができる) ===== */
-const W = 9;            // 道の幅の半分
-const LIM = 16;         // コースの中心からフェンスまでの距離
+const W = 12;           // 道の幅の半分
+const LIM = 19;         // コースの中心からフェンスまでの距離
 // 変更: ドリフトの角度(0=浅い 〜 1=深い)。左右キーで変えられ、キーをはなすとその角度のまま走る
 const DRIFT_START = .3; // ドリフトを始めたときの角度
 const DRIFT_ADJ = .9;  // キーで角度が変わる速さ
@@ -236,9 +236,9 @@ const CPU = [
 ];
 const cpuP = () => CPU[sel.cpu || 2];   // 「なし」でも、対戦で抜けた人の代わりは「ふつう」で走る
 const LEVELS = [
-  { name:'ゆっくり', v:.80, foes:2 },
-  { name:'ふつう',   v:.93, foes:2 },
-  { name:'はやい',   v:1.07, foes:3 }
+  { name:'ゆっくり', v:.80, foes:1 },
+  { name:'ふつう',   v:.93, foes:1 },
+  { name:'はやい',   v:1.07, foes:2 }
 ];
 // pts = [x, z, 高さ] を順番につないだ輪がコースになる。高さが0より低い所は海の中
 //        belt = 動く歩道(進行方向の右は前へ、左は後ろへ流れる) / deck = 2階のフェンスつき通路
@@ -249,13 +249,13 @@ const COURSES = [
     ground:['#f3dc9a','#6cc644','#58b339'], road:'#6d7283', curb:['#f0383f','#ffffff'],
     pts:[[0,150,4],[80,150,4],[150,125,6],[175,60,11],[130,10,13],[62,12,9],[32,-38,3],[82,-82,-5],[150,-112,-12],[130,-172,-15],[50,-178,-14],[-40,-150,-6],[-92,-95,3],[-72,-30,8],[-112,22,8],[-172,52,5],[-166,122,4],[-110,150,4]],
     zones:[], box:[.12,.33,.60,.84], pads:[[.05,0],[.49,-4],[.72,4],[.93,0]], jump:[.27],
-    enemy:'bee', enemyName:'ハチ', walker:'sheep', cross:[.21,.77], jelly:[.45,.56] },
+    enemy:'bee', enemyName:'ハチ', walker:'sheep', cross:[.21,.77], jelly:[.5] },
   { name:'マグマ火山', sub:'落ちる橋と火柱', tree:'spike', stars:0, volcano:[-5,35,95],
     sky:['#2a0d1c','#d9481f'], fog:'#a83a1e', sea:'#ff5a12', sun:'#ffc89a', sunI:.8, hemi:['#ffc7a0','#b03a18',.62],
     ground:['#7a3a2c','#54404a','#453540'], road:'#7d7078', curb:['#ffd21f','#3a2a33'],
     pts:[[0,165,7],[85,162,7],[158,118,9],[178,30,13],[150,-58,15],[88,-70,12],[56,-124,10],[-6,-164,9],[-82,-158,11],[-108,-92,15],[-168,-72,12],[-182,4,9],[-152,72,8],[-168,136,7],[-95,168,7]],
     zones:[['bridge',.17,.29],['gap',.482,.494],['bridge',.70,.80]], box:[.10,.32,.55,.86], pads:[[.05,3],[.36,0],[.66,0],[.95,0]], jump:[.476],
-    enemy:'rock', enemyName:'マグマ岩', walker:'crab', cross:[.42], geyser:[.14,.60,.90] },
+    enemy:'rock', enemyName:'マグマ岩', walker:'crab', cross:[.42], geyser:[.14,.60] },
   { name:'オーロラ雪山', sub:'空を滑空・氷の道', tree:'pine', stars:1,
     sky:['#0d1450','#5a63c4'], fog:'#4d58b0', sea:'#5f86d8', sun:'#d5defF', sunI:.62, hemi:['#c4ceff','#7a86d0',.62],
     ground:['#c9d9ff','#f1f6ff','#dbe6ff'], road:'#4a5488', curb:['#ffd21f','#f0383f'],
@@ -268,7 +268,7 @@ const COURSES = [
     pts:[[0,150,3],[85,150,3],[138,140,3],[150,98,3],[112,74,3],[58,72,4],[26,44,7],[48,8,11],[98,4,15],[148,-12,15],[164,-62,15],[148,-118,15],[96,-150,15],[30,-155,15],[-30,-155,11],[-90,-155,5],[-148,-148,3],[-176,-102,3],[-150,-56,3],[-96,-60,3],[-44,-74,3],[-14,-40,3],[-40,2,3],[-104,8,3],[-160,26,3],[-176,84,3],[-150,136,3],[-80,150,3]],
     zones:[['deck',.235,.33],['bridge',.33,.42],['deck',.42,.512],['gap',.512,.565],['belt',.09,.15],['belt',.72,.79],['ice',.86,.92]], iceColor:['#fff7c9','#ffeb9a'],
     box:[.07,.30,.60,.82], pads:[[.04,3],[.27,0],[.48,0],[.95,0]], glide:[.505],
-    enemy:'cart', enemyName:'暴走カート', walker:'robot', cross:[.17,.68,.95] },
+    enemy:'cart', enemyName:'暴走カート', walker:'robot', cross:[.17,.68] },
   // tube = 海の中のガラスのトンネル / slide = 水が流れるスライダー / pipe = 土管(どちらも前へ押し流される)
   { name:'富津岬', sub:'海中トンネル・土管・滝', tree:'matsu', stars:0, dive:1, beach:1,
     sky:['#3f78d8','#ffd9a8'], fog:'#ffcfa3', sea:'#2b93c9', sun:'#ffe0b0', sunI:.85, hemi:['#fff0dc','#c9a878',.6],
@@ -483,7 +483,7 @@ function at(i, lat, up = 0) {
 const yawAt = i => { i = ((Math.round(i) % T.n) + T.n) % T.n; return Math.atan2(T.tx[i], T.tz[i]); };
 
 // スライダーは左右のふちが高い。中心から lat はなれた所の高さ
-const bankAt = (i, lat) => mix(T.bank[((Math.floor(i) % T.n) + T.n) % T.n], T.bank[((Math.floor(i) + 1) % T.n + T.n) % T.n], i - Math.floor(i)) * Math.max(0, Math.abs(lat) - 4) ** 2 * .05;
+const bankAt = (i, lat) => mix(T.bank[((Math.floor(i) % T.n) + T.n) % T.n], T.bank[((Math.floor(i) + 1) % T.n + T.n) % T.n], i - Math.floor(i)) * Math.max(0, Math.abs(lat) - W + 5) ** 2 * .05;
 // 断面の形 prof = [[左右, 高さ], …] を i0〜i1 の道にそってのばし、トンネルや水面を作る
 function sweep(i0, i1, prof, vLen = 8, color = null) {
   const P = [], U = [], C = [], I = [], m = prof.length;
@@ -494,7 +494,7 @@ function sweep(i0, i1, prof, vLen = 8, color = null) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); if (color) g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   g.setIndex(I); g.computeVertexNormals(); return g;
 }
-const TUBE_R = 11.5, half = n => Array.from({ length: n + 1 }, (_, q) => { const a = Math.PI * q / n; return [-Math.cos(a) * TUBE_R, Math.sin(a) * TUBE_R]; });
+const TUBE_R = W + 2.5, half = n => Array.from({ length: n + 1 }, (_, q) => { const a = Math.PI * q / n; return [-Math.cos(a) * TUBE_R, Math.sin(a) * TUBE_R]; });
 const spans = name => T.co.zones.filter(z => z[0] === name).map(z => [Math.round(z[1] * T.n), Math.round(z[2] * T.n)]);
 // 海の面。トンネルが水面を横切る所は、トンネルの中に水が見えないように穴をあける
 function seaGeo() {
@@ -574,13 +574,13 @@ function buildWorld(ci) {
   // 橋の側面と柱、谷のふち
   const side = i => { if (T.zone[i] === 2) return true; for (let q = -6; q <= 6; q++) if (noFence((i + q + T.n) % T.n)) return false; return true; };
   for (const q of [-1, 1]) { const o = q * (W + 1.3); add(ribbon(o, o, -2.2, .02, () => co.ground[2], lowSide, side)); add(ribbon(o, o, .02, -2.2, () => co.ground[2], lowSide, side)); }
-  const pil = []; for (let i = 0; i < T.n; i += 9) if (T.zone[i] === 1) for (const q of [-1, 1]) { const v = at(i, q * 6.5); pil.push([CYL, co.ground[1], v.x, v.y - 12.5, v.z, 1.3, 24, 1.3]); }
+  const pil = []; for (let i = 0; i < T.n; i += 9) if (T.zone[i] === 1) for (const q of [-1, 1]) { const v = at(i, q * (W - 2.5)); pil.push([CYL, co.ground[1], v.x, v.y - 12.5, v.z, 1.3, 24, 1.3]); }
   if (pil.length) add(bake(pil));
   if (co.zones.some(z => z[0] === 'deck')) {   // 2階の床
     const no = i => T.zone[i] !== 5, w = LIM + .6;
     for (const q of [-1, 1]) add(ribbon(q < 0 ? -w : W + 1.2, q < 0 ? -W - 1.2 : w, -.04, -.04, () => '#fff3dc', null, no), vmat, 1);
     for (const q of [-1, 1]) { add(ribbon(q*w, q*w, -2.4, -.04, () => '#ff9fb8', [0, .7, .5], no)); add(ribbon(q*w, q*w, -.04, -2.4, () => '#ff9fb8', [0, .7, .5], no)); }
-    const c = []; for (let i = 0; i < T.n; i += 10) if (T.zone[i] === 5) for (const q of [-1, 1]) { const v = at(i, q * 13); if (v.y > 6) c.push([CYL, '#ffffff', v.x, v.y / 2 - .5, v.z, 1.1, v.y - 2, 1.1]); } if (c.length) add(bake(c));
+    const c = []; for (let i = 0; i < T.n; i += 10) if (T.zone[i] === 5) for (const q of [-1, 1]) { const v = at(i, q * (LIM - 3)); if (v.y > 6) c.push([CYL, '#ffffff', v.x, v.y / 2 - .5, v.z, 1.1, v.y - 2, 1.1]); } if (c.length) add(bake(c));
   }
   belts = [];
   for (const [k, a, b] of co.zones) if (k === 'belt') for (const q of [1, -1]) {   // 動く歩道
@@ -603,9 +603,9 @@ function buildWorld(ci) {
   const sign = canvasTex(1024, 160, (q, w, h) => { q.fillStyle = '#f0383f'; q.fillRect(0, 0, w, h); for (let i = 0; i < 64; i++) for (let j = 0; j < 2; j++) { q.fillStyle = (i + j) % 2 ? '#fff' : '#1d2340'; q.fillRect(i * 16, j * 16, 16, 16); q.fillRect(i * 16, h - 32 + j * 16, 16, 16); }
     q.fillStyle = '#fff'; q.font = '74px "Mochiy Pop One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('アニマルカートGP', w / 2, h / 2 + 2); });
   const gate = new THREE.Group(); put(gate, 0, 0, 0); world.add(gate);
-  const posts = new THREE.Mesh(bake([-1, 1].flatMap(s => [[CYL, '#ffd21f', s*12,5,0, .8,12,.8], [BALL, '#f0383f', s*12,11.6,0, 1.3,1.3,1.3], [CYL, '#ffffff', s*12,3,0, .85,1.2,.85], [CYL, '#ffffff', s*12,6,0, .85,1.2,.85]])), vmat);
+  const posts = new THREE.Mesh(bake([-1, 1].flatMap(s => [[CYL, '#ffd21f', s*(W+2.5),5,0, .8,12,.8], [BALL, '#f0383f', s*(W+2.5),11.6,0, 1.3,1.3,1.3], [CYL, '#ffffff', s*(W+2.5),3,0, .85,1.2,.85], [CYL, '#ffffff', s*(W+2.5),6,0, .85,1.2,.85]])), vmat);
   posts.castShadow = true;
-  const ban = new THREE.Mesh(new THREE.BoxGeometry(23, 3.6, .6), new THREE.MeshLambertMaterial({ map: sign, emissive:'#333' })); ban.position.y = 9.6; ban.castShadow = true;
+  const ban = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 5, 3.6, .6), new THREE.MeshLambertMaterial({ map: sign, emissive:'#333' })); ban.position.y = 9.6; ban.castShadow = true;
   gate.add(posts, ban);
 
   // 観客席
@@ -664,7 +664,7 @@ function buildWorld(ci) {
 
   // アイテムのプレゼント箱
   const boxGeo = bake([[roundBox(2.1, 2.1, 2.1, .2), '#ff5aa5'], [BOX, '#fff27a', 0,0,0, .5,2.16,2.16], [BOX, '#fff27a', 0,0,0, 2.16,2.16,.5], [RING, '#fff27a', .45,1.35,0, .45,.32,.5, 0,0,.5], [RING, '#fff27a', -.45,1.35,0, .45,.32,.5, 0,0,-.5]]);
-  for (const f of co.box) for (const lat of [-6, -3, 0, 3, 6]) {
+  for (const f of co.box) for (const lat of [-8, -4, 0, 4, 8]) {
     const i = Math.round(f * T.n), o = add(boxGeo, vmat, 2); o.position.copy(at(i, lat, 1.6)); boxes.push({ i, lat, o, wait: 0, y: o.position.y });
   }
   // ダッシュ板とジャンプ台
@@ -672,13 +672,13 @@ function buildWorld(ci) {
   const pm = new THREE.MeshLambertMaterial({ map: chev, emissive:'#663300' }), pg = new THREE.PlaneGeometry(5, 7).rotateX(-Math.PI / 2).rotateY(Math.PI);
   for (const [f, lat] of co.pads) { const i = Math.round(f * T.n); const o = put(add(pg, pm), i, lat, .1); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat, w: 3.2, type: 'dash' }); }
   const ramp = new THREE.Shape(); ramp.moveTo(-3.5, 0); ramp.lineTo(3.5, 1.5); ramp.lineTo(3.5, 0); ramp.closePath();
-  const rgeo = new THREE.ExtrudeGeometry(ramp, { depth: 14, bevelEnabled: false }).translate(0, 0, -7).rotateY(-Math.PI / 2);
+  const rgeo = new THREE.ExtrudeGeometry(ramp, { depth: W * 2 - 3, bevelEnabled: false }).translate(0, 0, 1.5 - W).rotateY(-Math.PI / 2);
   const stripe = canvasTex(128, 128, q => { q.fillStyle = '#1677d8'; q.fillRect(0, 0, 128, 128); q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 128); }); stripe.repeat.set(.3, .3);
-  for (const [f, type] of (co.jump || []).map(f => [f, 'jump']).concat((co.glide || []).map(f => [f, 'glide']))) { const i = Math.round(f * T.n); const o = put(add(rgeo, new THREE.MeshLambertMaterial({ map: stripe, emissive:'#222' }), 2), i, 0, 0); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat: 0, w: type === 'glide' ? 9.5 : 7.4, type }); }
+  for (const [f, type] of (co.jump || []).map(f => [f, 'jump']).concat((co.glide || []).map(f => [f, 'glide']))) { const i = Math.round(f * T.n); const o = put(add(rgeo, new THREE.MeshLambertMaterial({ map: stripe, emissive:'#222' }), 2), i, 0, 0); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat: 0, w: type === 'glide' ? W + .5 : W - 1.2, type }); }
 
   // コイン:1周に9か所、5枚ずつ1列にならべる。箱・ジャンプ台・谷の近くはさける
   const busy = i => T.zone[i % T.n] === 2 || co.box.some(f => Math.abs(i % T.n - f * T.n) < 7) || pads.some(p => p.type !== 'dash' && i % T.n > p.i - 5 && i % T.n < p.i + 26);
-  for (let g = 0; g < 9; g++) { let i = Math.round((g + .4) / 9 * T.n), n = 0; while (n++ < 40 && [0, 3, 6, 9, 12].some(d => busy(i + d))) i++; if (n < 40) for (let q = 0; q < 5; q++) coins.push({ i: (i + q * 3) % T.n, lat: [-5, 0, 5, 3, -3][g % 5] + (g % 2 ? (q - 2) * .8 : 0), wait: 0 }); }
+  for (let g = 0; g < 9; g++) { let i = Math.round((g + .4) / 9 * T.n), n = 0; while (n++ < 40 && [0, 3, 6, 9, 12].some(d => busy(i + d))) i++; if (n < 40) for (let q = 0; q < 5; q++) coins.push({ i: (i + q * 3) % T.n, lat: [-7, 0, 7, 4, -4][g % 5] + (g % 2 ? (q - 2) * .8 : 0), wait: 0 }); }
   coinM = new THREE.InstancedMesh(bake([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[BALL,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [BALL,'#e09a00',x,y,z*.13,.12,.13,.05])])]), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
   buildHazards(co);
   drawMapBase();
@@ -756,7 +756,7 @@ function futtsu(co, add) {
   for (const [a, b] of spans('tube')) {
     const glass = add(sweep(a, b, half(16)), new THREE.MeshBasicMaterial({ color:'#bff2ff', transparent:true, opacity:.13, side: dbl, depthWrite:false })); glass.renderOrder = 3;
     const ribs = []; for (let i = a; i <= b; i += 7) { const v = at(i, 0), e = i === a || i === b; ribs.push([arc, e ? '#ffd21f' : '#f4fbff', v.x, v.y, v.z, 1, 1, e ? 4 : 1.2, 0, yawAt(i)]); }
-    for (const q of [-9, -5, 5, 9]) { const y = Math.sqrt(TUBE_R ** 2 - q * q); add(sweep(a, b, [[q - .2, y - .1], [q + .2, y - .1]], 8, () => '#e8f6fb'), new THREE.MeshBasicMaterial({ vertexColors:true, side: dbl })); }
+    for (const q of [-W, -W / 2, W / 2, W]) { const y = Math.sqrt(TUBE_R ** 2 - q * q); add(sweep(a, b, [[q - .2, y - .1], [q + .2, y - .1]], 8, () => '#e8f6fb'), new THREE.MeshBasicMaterial({ vertexColors:true, side: dbl })); }
     for (const p of [floor, floorR]) add(sweep(a, b, p, 8, i => (i >> 2) % 2 ? '#d7eef6' : '#9fd6ea'), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }));
     add(bake(ribs));
   }
@@ -769,12 +769,12 @@ function futtsu(co, add) {
     add(bake(glow), new THREE.MeshBasicMaterial({ vertexColors:true })); add(bake(lip), vmat, 2);
   }
   // 滝の上の川と、水が流れるスライダー
-  const ra = Math.round(co.river[0] * T.n), rb = Math.round(co.river[1] * T.n), chute = [-10.4, -8.6, -7, -5.5, -4, 0, 4, 5.5, 7, 8.6, 10.4].map(l => [l, .09]);
+  const ra = Math.round(co.river[0] * T.n), rb = Math.round(co.river[1] * T.n), chute = [-W - 1.4, -W + .4, -W + 2, -W + 3.5, -W + 5, 0, W - 5, W - 3.5, W - 2, W - .4, W + 1.4].map(l => [l, .09]);
   add(sweep(ra, rb, [[-W, .06], [W, .06]], 9), new THREE.MeshLambertMaterial({ map: water(2), transparent:true, opacity:.8 })).renderOrder = 1;
   for (const [a, b] of spans('slide')) {
     add(sweep(a, b, chute, 12), new THREE.MeshLambertMaterial({ map: water(2, '#2fb0ee', 2.2), emissive:'#0b3a55', side: dbl }), 1);
-    for (const q of [-1, 1]) add(sweep(a, b, [[q * 10.2, 0], [q * 10.3, .7], [q * 11.2, .7], [q * 11.2, -2.4]], 8, i => (i >> 2) % 2 ? '#ff7a9c' : '#ffffff'), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }), 2);
-    add(sweep(a, b, [[-11.2, -5], [11.2, -5]], 8, () => '#e86f8f'), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }));
+    for (const q of [-1, 1]) add(sweep(a, b, [[q * (W + 1.2), 0], [q * (W + 1.3), .7], [q * (W + 2.2), .7], [q * (W + 2.2), -2.4]], 8, i => (i >> 2) % 2 ? '#ff7a9c' : '#ffffff'), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }), 2);
+    add(sweep(a, b, [[-W - 2.2, -5], [W + 2.2, -5]], 8, () => '#e86f8f'), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }));
     // 滝:スライダーの入り口の左右から海へ落ちる水のカーテン
     const e = at(a + 1, 0), yaw = yawAt(a + 1), g = new THREE.Group(); g.position.set(e.x, 0, e.z); g.rotation.y = yaw; world.add(g); g.userData.fall = 1;
     for (const q of [-1, 1]) { const w = 26, h = e.y + 1, f = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 8, 1), new THREE.MeshLambertMaterial({ map: water(3, '#7ed4f7', 1.6), side: dbl, emissive:'#1c4a60' })); f.position.set(q * (TUBE_R + w / 2), h / 2 - 1, 3); g.add(f);
@@ -782,7 +782,7 @@ function futtsu(co, add) {
     T.mist = [-1, 1].map(q => at(a + 3, q * 24)).concat(at(b, 0)); T.mist.forEach((v, n) => { if (n < 2) v.y = 0; });
   }
   // 土管とスライダーをささえる柱
-  const pil = []; for (let i = 0; i < T.n; i += 11) if (T.zone[i] > 6) { const v = at(i, 0), h = v.y + 9; if (h > 10) pil.push([CYL, '#e9ecf2', v.x, v.y - 1.8 - h / 2, v.z, 1.5, h, 1.5], [CYL, '#ff7a9c', v.x, 1.2, v.z, 1.9, 1, 1.9], [BOX, '#cfd5e2', v.x, v.y - 2.6, v.z, 15, 1, 2, 0, yawAt(i)]); } if (pil.length) add(bake(pil), vmat, 2);
+  const pil = []; for (let i = 0; i < T.n; i += 11) if (T.zone[i] > 6) { const v = at(i, 0), h = v.y + 9; if (h > 10) pil.push([CYL, '#e9ecf2', v.x, v.y - 1.8 - h / 2, v.z, 1.5, h, 1.5], [CYL, '#ff7a9c', v.x, 1.2, v.z, 1.9, 1, 1.9], [BOX, '#cfd5e2', v.x, v.y - 2.6, v.z, W * 2 - 3, 1, 2, 0, yawAt(i)]); } if (pil.length) add(bake(pil), vmat, 2);
   // 岬の先の展望塔(段々の床がならぶ、松の木のような形)
   const tw = [[LOW, '#efd99c', 0, -3, 0, 44, 6, 26], [LOW, '#e4c983', 24, -3.4, 14, 26, 6, 16]], C = '#d9d4c8', deck = (x, y, z, w, d) => { tw.push([BOX, C, x, y, z, w, .9, d], [BOX, '#8b8578', x, y + 1.7, z + d / 2, w, .18, .18], [BOX, '#8b8578', x, y + 1.7, z - d / 2, w, .18, .18], [BOX, '#8b8578', x + w / 2, y + 1.7, z, .18, .18, d], [BOX, '#8b8578', x - w / 2, y + 1.7, z, .18, .18, d], [CYL, '#bdb7a9', x, y / 2 + 1, z, .9, y, .9]); };
   [[0,34,0],[7,28,3],[-7,28,-2],[1,22,-8],[13,21,-3],[-12,21,5],[6,15,9],[-4,15,-13],[18,14,4],[-17,14,-3],[-8,9,11],[12,9,-11],[0,8,0],[23,8,-2],[-22,8,3]].forEach(([x, y, z]) => deck(x, y, z, 9, 8));
@@ -849,7 +849,7 @@ function hazardGeos(co) {
   if (co.swing) {
   const bc = { bee:['#8a5a33','#f0383f'], rock:['#8d6a52','#1b8f8a'], snow:['#5a66b8','#9fe3ff'] }[co.enemy];
   out.ball = [[CYL,'#b9bfd4',0,6.6,0,.16,9.5,.16], [BALL,bc[1],0,0,0,2.3,2.3,2.3], [CYL,'#ffd21f',0,0,0,2.36,.7,2.36], [CYL,'#8d93ab',0,2.2,0,.6,.5,.6], ...[0,1,2,3,4,5].flatMap(n => { const a = n * PI / 3; return [[CONE,w,Math.cos(a)*2.5,-.95,Math.sin(a)*2.5-.0,.32,.8,.32, 0,-a,-PI/2-.35]]; })];
-  out.arch = [1,-1].flatMap(q => [[CYL,bc[0],q*13,7.5,0,.75,17,.75], [BALL,'#ffd21f',q*13,16.3,0,1.05,1.05,1.05], [CYL,'#ffd21f',q*13,2.4,0,.82,.9,.82]]).concat([[BOX,bc[0],0,14.8,0,26,.9,1.1]]);
+  out.arch = [1,-1].flatMap(q => [[CYL,bc[0],q*(W+3),7.5,0,.75,17,.75], [BALL,'#ffd21f',q*(W+3),16.3,0,1.05,1.05,1.05], [CYL,'#ffd21f',q*(W+3),2.4,0,.82,.9,.82]]).concat([[BOX,bc[0],0,14.8,0,W*2+6,.9,1.1]]);
   }
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, Array.isArray(v) ? bake(v) : v]));
 }
@@ -858,7 +858,7 @@ function buildHazards(co) {
   const g = hazardGeos(co), mesh = (geo, parent) => { const m = new THREE.Mesh(geo, vmat); m.castShadow = true; parent.add(m); return m; };
   const ringGeo = new THREE.RingGeometry(1.9, 2.7, 28).rotateX(-Math.PI / 2), ringMat = new THREE.MeshBasicMaterial({ color:'#ff2030', transparent:true, opacity:.75, depthWrite:false });
   for (let n = 0; n < 5; n++) {
-    const o = new THREE.Group(); world.add(o); const h = { type:'foe', n, o, i:0, lat:0, y:0, r:2.6, top:4, gone:0 };
+    const o = new THREE.Group(); world.add(o); const h = { type:'foe', n, o, i:0, lat:0, y:0, r:2.2, top:4, gone:0 };
     h.ring = new THREE.Mesh(ringGeo, ringMat); h.ring.position.y = .16; o.add(h.ring);   // 足元の赤い輪は「危ない」の目印
     h.pack = new THREE.Group(); o.add(h.pack);
     if (g.still) { h.pack.position.y = .75; mesh(g.body, h.pack); }
@@ -867,17 +867,17 @@ function buildHazards(co) {
     if (g.alt) { h.alt = mesh(g.alt, o); h.alt.position.y = 2.1; }   // 海の中ではフグに変わる
     hazards.push(h);
   }
-  (co.jelly || []).forEach((f, a) => { for (const n of [0, 2]) { const o = new THREE.Group(); world.add(o); mesh(g.jelly, o); hazards.push({ type:'jelly', n, a, o, i: Math.round(f * T.n) + n * 3, lat: n * 6 - 6, y:0, r:2.2, top:9, gone:0 }); } });
+  (co.jelly || []).forEach((f, a) => { for (const n of [0, 2]) { const o = new THREE.Group(); world.add(o); mesh(g.jelly, o); hazards.push({ type:'jelly', n, a, o, i: Math.round(f * T.n) + n * 3, lat: n * 7 - 7, y:0, r:2, top:9, gone:0 }); } });
   (co.geyser || []).forEach((f, a) => { for (const n of [0, 2]) {
-    const o = new THREE.Group(), i = Math.round(f * T.n) + n * 4, lat = [-5, 0, 5][(n + a) % 3]; o.position.copy(at(i, lat)); world.add(o);
+    const o = new THREE.Group(), i = Math.round(f * T.n) + n * 4, lat = [-7, 0, 7][(n + a) % 3]; o.position.copy(at(i, lat)); world.add(o);
     const crack = new THREE.Mesh(new THREE.CircleGeometry(2.5, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:'#ff5a12', transparent:true, opacity:.9, depthWrite:false })); crack.position.y = .1; crack.rotation.z = 0; o.add(crack);
-    const fire = new THREE.Mesh(g.fire, new THREE.MeshBasicMaterial({ vertexColors:true, fog:false })); o.add(fire); hazards.push({ type:'geyser', n, a, o, fire, crack, i, lat, y:99, r:2.6, top:9, gone:0 }); } });
-  co.cross.forEach((f, a) => { for (let n = 0; n < 2; n++) { const o = new THREE.Group(); world.add(o); mesh(g.walk, o); hazards.push({ type:'cross', n, a, o, i: Math.round(f * T.n) + n * 5, lat:0, y:0, r:2.1, top:2.6, gone:0 }); } });
-  (co.duck || []).forEach((f, a) => { for (let n = 0; n < 1; n++) { const o = new THREE.Group(); world.add(o); mesh(g.duck, o); hazards.push({ type:'cross', duck:1, amp:6, n, a, o, i: Math.round(f * T.n) + n * 9, lat:0, y:0, r:2.4, top:3.6, gone:0 }); } });
+    const fire = new THREE.Mesh(g.fire, new THREE.MeshBasicMaterial({ vertexColors:true, fog:false })); o.add(fire); hazards.push({ type:'geyser', n, a, o, fire, crack, i, lat, y:99, r:2.3, top:9, gone:0 }); } });
+  co.cross.forEach((f, a) => { for (let n = 0; n < 2; n++) { const o = new THREE.Group(); world.add(o); mesh(g.walk, o); hazards.push({ type:'cross', n, a, o, i: Math.round(f * T.n) + n * 5, lat:0, y:0, r:1.9, top:2.6, gone:0 }); } });
+  (co.duck || []).forEach((f, a) => { for (let n = 0; n < 1; n++) { const o = new THREE.Group(); world.add(o); mesh(g.duck, o); hazards.push({ type:'cross', duck:1, amp:6, n, a, o, i: Math.round(f * T.n) + n * 9, lat:0, y:0, r:2.1, top:3.6, gone:0 }); } });
   (co.swing || []).forEach((f, a) => {
     const i = Math.round(f * T.n), base = new THREE.Group(); base.position.copy(at(i, 0)); base.rotation.y = yawAt(i); world.add(base); mesh(g.arch, base);
     const arm = new THREE.Group(); arm.position.y = 14.6; base.add(arm); mesh(g.ball, arm).position.y = -11.9;
-    hazards.push({ type:'swing', a, o:base, arm, i, lat:0, y:0, r:3.1, top:3, gone:0 });
+    hazards.push({ type:'swing', a, o:base, arm, i, lat:0, y:0, r:2.8, top:3, gone:0 });
   });
   resetHazards();
 }
@@ -885,7 +885,7 @@ const g_still = h => !h.wings && !h.rollM;   // 転がらない敵(ショッピ�
 let hazT = 0;
 function resetHazards() {
   hazT = 0; const c = LEVELS[sel.lv].foes;
-  hazards.forEach(h => { h.gone = 0; h.warned = false; if (h.type === 'foe') { h.on = h.n < c; h.i = T.n * (.2 + .78 * h.n / c); } else h.on = h.type !== 'cross' || sel.lv > 0 || h.n < 1; });
+  hazards.forEach(h => { h.gone = 0; h.warned = false; if (h.type === 'foe') { h.on = h.n < c; h.i = T.n * (.2 + .78 * h.n / c); } else h.on = h.type !== 'cross' || sel.lv > 1 || h.n < 1; });
   moveHazards(0);
 }
 // 時刻 t での左右の位置と高さ(ライバルが先読みするときにも使う)
@@ -1183,17 +1183,17 @@ function useItem(k) {
 function think(k, dt) {
   const inp = k.inp, look = Math.round(5 + k.speed * .17), T2 = k.i + look;
   k.laneWait -= dt;
-  if (k.laneWait <= 0) { k.laneWait = rnd(1.5, 3.5); k.lane = rnd(-5.5, 5.5); }
+  if (k.laneWait <= 0) { k.laneWait = rnd(1.5, 3.5); k.lane = rnd(-W * .6, W * .6); }
   const narrow = T.zone[(k.i + 12) % T.n] === 1 || T.zone[k.i] === 1 ? 3 : T.zone[(k.i + 12) % T.n] > 5 || T.zone[k.i] > 5 ? 2 : 0;   // 橋の上では真ん中寄りを走る
   let lane = k.lane + clamp(T.cv[(T2 + 4) % T.n] * 130, -4, 4);
   const ahead = i => (i - k.i + T.n) % T.n;
   if (!k.item) for (const b of boxes) if (b.wait <= 0 && ahead(b.i) < 34 && Math.abs(b.lat - k.lat) < 4) { lane = b.lat; break; }
   for (const t of traps) if (ahead(t.i) < 26 && Math.abs(t.lat - lane) < 3.2 && cpuP().trap) lane = t.lat + (t.lat > 0 ? -4.2 : 4.2);
   // ギミックをよける:自分が着くころの位置を予想し、いちばん安全な左右の位置を選ぶ
-  if (T.zone[(k.i + 8) % T.n] === 4 && cpuP().trap) lane = 4.5;   // 動く歩道は前へ流れる側を選ぶ
+  if (T.zone[(k.i + 8) % T.n] === 4 && cpuP().trap) lane = W / 2;   // 動く歩道は前へ流れる側を選ぶ
   const danger = [];
   for (const h of hazards) { const d = ahead(h.i) * T.gap; if (!h.on || h.gone > 0 || d > 75 * cpuP().look || d < 1) continue; const t = d / (Math.max(k.speed, 10) + (h.type === 'foe' ? 19 * LEVELS[sel.lv].v : 0)); if (hazHigh(h, hazT + t) < 2.6) danger.push(hazLat(h, hazT + t)); }
-  if (danger.length) { let bestCost = 1e9, pickLane = lane; for (let q = -7; q <= 7; q += 1) { let cost = Math.abs(q - lane) * .15 + Math.abs(q - k.lat) * .1; for (const e of danger) cost += Math.max(0, 4.4 - Math.abs(q - e)) * 3; if (cost < bestCost) { bestCost = cost; pickLane = q; } } lane = pickLane; }
+  if (danger.length) { let bestCost = 1e9, pickLane = lane; for (let q = 2 - W; q <= W - 2; q += 1) { let cost = Math.abs(q - lane) * .15 + Math.abs(q - k.lat) * .1; for (const e of danger) cost += Math.max(0, 4.4 - Math.abs(q - e)) * 3; if (cost < bestCost) { bestCost = cost; pickLane = q; } } lane = pickLane; }
   const g = at(T2, clamp(lane, -W + 1.6 + narrow, W - 1.6 - narrow)), diff = wrap(k.head - Math.atan2(g.x - k.x, g.z - k.z));
   inp.steer = clamp(diff * 3, -1, 1); inp.drift = 0;
   let sharp = 0; for (let d = 0; d < 16; d += 3) sharp = Math.max(sharp, Math.abs(T.cv[(k.i + d) % T.n]));
@@ -1479,7 +1479,7 @@ function poseKart(k, dt) {
   k.yawV += ((k.drift ? k.drift * mix(.08, .6, k.ang) : k.auto && G.mode !== 'menu' ? (k.vis || 0) : k.steer * .1) - k.yawV) * Math.min(1, dt * 8);
   m.root.position.set(k.x, k.y, k.z); m.root.rotation.set(k.pitch, k.head, 0);
   m.tilt.rotation.set(0, -k.yawV + (k.spin > 0 ? k.spin * 11 : 0), k.steer * .05 * clamp(k.speed / 30, 0, 1));
-  if (T.bank[k.i]) m.tilt.rotation.z -= Math.sign(k.lat) * Math.atan(Math.max(0, Math.abs(k.lat) - 4) * .1);   // スライダーのふちに乗ったら傾ける
+  if (T.bank[k.i]) m.tilt.rotation.z -= Math.sign(k.lat) * Math.atan(Math.max(0, Math.abs(k.lat) - W + 5) * .1);   // スライダーのふちに乗ったら傾ける
   k.roll2 = (k.roll2 || 0) + k.speed * dt * 1.9; m.wheels.forEach((w, n) => { w.rotation.set(k.roll2, n < 2 ? -k.steer * .4 : 0, 0); });
   m.body.position.y = k.speed > 2 ? Math.sin(clock * 38 + k.ci) * .02 : Math.sin(clock * 9 + k.ci) * .025;
   m.wing.visible = !!k.glide; if (m.wing.visible) m.tilt.rotation.z -= k.steer * .35;
@@ -1515,7 +1515,7 @@ function moveCamera(dt) {
   tubeCam += ((inTube && G.mode !== 'count' ? 1 : 0) - tubeCam) * Math.min(1, dt * 5);   // 出入り口で急に切りかわらないように、少しずつ混ぜる
   slideCam += ((zoneAt(cf) === 7 || zoneAt(pf) === 7 ? 1 : 0) - slideCam) * Math.min(1, dt * 5);
   if (tubeCam > .001) {
-    const c = at(cf, 0), e = at(cf, 1), sx = e.x - c.x, sz = e.z - c.z, lat = (camP.x - c.x) * sx + (camP.z - c.z) * sz, fix = (clamp(lat, -6.5, 6.5) - lat) * tubeCam;
+    const c = at(cf, 0), e = at(cf, 1), sx = e.x - c.x, sz = e.z - c.z, lat = (camP.x - c.x) * sx + (camP.z - c.z) * sz, fix = (clamp(lat, 2.5 - W, W - 2.5) - lat) * tubeCam;
     camP.x += sx * fix; camP.z += sz * fix;
     camP.y = mix(camP.y, clamp(camP.y, c.y + 3.4, c.y + mix(7.5, 30, slideCam)), tubeCam); camL.y = mix(camL.y, at(pf + 4, 0).y + 1.9 + lift * .5, .7 * tubeCam);
   }
@@ -1569,7 +1569,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 5;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 6;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1763,7 +1763,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '8';
+const VERSION = '9';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
