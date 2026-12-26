@@ -211,6 +211,7 @@ const GLUE_LIFE = 15;   // 道に置いたネバネバが消えるまでの秒�
 const COIN_MAX = 10;    // 持てるコインの上限
 const COIN_UP = .006;   // コイン1枚で最高速が上がる割合(10枚で6%)
 const ROCKET_TIME = 4;  // 自動運転ロケットの秒数
+const DODGE = .25;      // トップハンターが当たる直前の何秒以内にダッシュを使えばよけられるか(小さいほど難しい)
 const LAPS = 3;         // 周回数
 const BASE_SPEED = 46;  // 基本の最高速度
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -300,12 +301,12 @@ Object.assign(ICON, {
 });
 for (const n of ['dash', 'ball']) ICON[n + '3'] = ICON[n].replace('</svg>', '<circle cx="47" cy="47" r="12" fill="#ffd21f"/><text x="47" y="53" text-anchor="middle" font-size="17" font-weight="bold" fill="#1d2340">N</text></svg>');
 const ITEMS = {   // 名前と効き目(操作説明にも出す)
-  coin: ['コイン', '2枚もらえる'], glue: ['ネバネバ', '後ろに置いて、踏んだ相手をスピンさせる'], shield: ['バリア', '7秒間、攻撃を1回防ぐ'], ball: ['ボール', '1つ前の相手を追いかける'], dash: ['ダッシュ', 'しばらく加速する'],
+  coin: ['コイン', '2枚もらえる'], glue: ['ネバネバ', '後ろに置いて、踏んだ相手をスピンさせる'], shield: ['バリア', '7秒間、攻撃を1回防ぐ'], ball: ['ボール', '1つ前の相手を追いかける'], dash: ['ダッシュ', 'しばらく加速する。当たる直前に使うとトップハンターをよけられる'],
   ball3: ['ボール3個', 'ボールを3回投げられる'], dash3: ['ダッシュ3個', '3回加速できる'], cloud: ['ねむけ雲', '自分より前の全員を、少しの間おそくする'], hunter: ['トップハンター', '1位をどこまでも追いかけて攻撃する'], rocket: ['オートロケット', '4秒間、無敵の自動運転で一気に進む']
 };
 // 順位ごとの出やすさ(数字が大きいほど出やすい)。上から 1位 / 上位 / 中位 / 下位 / いちばん後ろ
 const ITEM_TABLE = [
-  { coin:45, glue:35, shield:20 },
+  { coin:42, glue:32, shield:18, dash:8 },
   { coin:20, glue:20, shield:20, ball:20, dash:20 },
   { coin:5, shield:10, ball:22, dash:28, dash3:17, ball3:12, hunter:6 },
   { dash:8, dash3:32, ball3:20, hunter:16, rocket:12, cloud:12 },
@@ -684,9 +685,9 @@ function buildWorld(ci) {
   const stripe = canvasTex(128, 128, q => { q.fillStyle = '#1677d8'; q.fillRect(0, 0, 128, 128); q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 128); }); stripe.repeat.set(.3, .3);
   for (const [f, type] of (co.jump || []).map(f => [f, 'jump']).concat((co.glide || []).map(f => [f, 'glide']))) { const i = Math.round(f * T.n); const o = put(add(rgeo, new THREE.MeshLambertMaterial({ map: stripe, emissive:'#222' }), 2), i, 0, 0); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat: 0, w: W + .5, type }); }
 
-  // コイン:1周に9か所、5枚ずつ1列にならべる。箱・ジャンプ台・谷の近くはさける
+  // コイン:2枚ずつ、1周の22か所に散らす。左右の位置も毎回変える。箱・ジャンプ台・谷の近くはさける
   const busy = i => T.zone[i % T.n] === 2 || co.box.some(f => Math.abs(i % T.n - f * T.n) < 7) || (co.hop || []).some(f => i % T.n > f * T.n - 5 && i % T.n < f * T.n + 26) || pads.some(p => p.type !== 'dash' && i % T.n > p.i - 5 && i % T.n < p.i + 26);
-  for (let g = 0; g < 9; g++) { let i = Math.round((g + .4) / 9 * T.n), n = 0; while (n++ < 40 && [0, 3, 6, 9, 12].some(d => busy(i + d))) i++; if (n < 40) for (let q = 0; q < 5; q++) coins.push({ i: (i + q * 3) % T.n, lat: [-7, 0, 7, 4, -4][g % 5] + (g % 2 ? (q - 2) * .8 : 0), wait: 0 }); }
+  for (let g = 0; g < 22; g++) { let i = Math.round((g + .4) / 22 * T.n), n = 0; while (n++ < 30 && [0, 5].some(d => busy(i + d))) i++; if (n >= 30) continue; const lat = Math.sin(g * 2.4) * (W - 3.5); for (const d of [0, 5]) coins.push({ i: (i + d) % T.n, lat: lat + (d ? (lat > 0 ? -2.5 : 2.5) : 0), wait: 0 }); }
   coinM = new THREE.InstancedMesh(bake([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[BALL,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [BALL,'#e09a00',x,y,z*.13,.12,.13,.05])])]), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
   rings = [];
   for (const [f, lat] of co.rings || []) { const i = Math.round(f * T.n), o = put(add(new THREE.TorusGeometry(3.3, .38, 8, 28), new THREE.MeshBasicMaterial({ color:'#ffffff' })), i, lat, 2.6); o.rotation.order = 'YXZ'; rings.push(o); pads.push({ i, lat, w: 3.3, type:'ring', n: rings.length }); }
@@ -1072,6 +1073,7 @@ const SFX = {
   glide: () => { seq([72, 76, 79, 84, 88], .07, .3, 'triangle', .2); noise(1.4, 500, 1600, .25); },
   coin: () => seq([83, 90], .05, .16, 'triangle', .22),
   rocket: () => { noise(1.6, 200, 3200, .7, 0, seOut, .6); tone(90, 1.2, 'sawtooth', .2, 520); seq([67, 72, 76, 79, 84], .07, .25, 'square', .09); },
+  dodge: () => { seq([84, 91, 96, 103], .04, .25, 'square', .1); noise(.5, 1200, 6000, .4); },
   hunter: () => { tone(300, 1, 'sawtooth', .13, 900); seq([76, 82, 76, 82, 76, 82], .11, .12, 'square', .08); },
   boom: () => { noise(1, 500, 70, 1, 0, seOut, .5); tone(120, .7, 'sine', .5, 35); },
   cloud: () => { seq([84, 79, 76, 72, 67], .16, .45, 'sine', .2); noise(1, 600, 250, .2); },
@@ -1196,7 +1198,7 @@ function setupRace() {
     scene.add(m.root);
     karts.push({ n: s, name: en ? en.name : '', owner: en ? en.id : '', remote, ci, c, m, me, auto: !human, x: p.x, z: p.z, y: p.y, gy: p.y, head: yawAt(-back), dir: yawAt(-back), speed: 0, i: (Math.round(-back) + T.n) % T.n, prog: -back, lat,
       base: BASE_SPEED * lv.v * c.sp * (human ? 1 : cpuP().ai * (1.025 - s * .008)), steer: 0, drift: 0, ang: 0, charge: 0, boost: 0, spin: 0, fall: 0, glide: false, safe: 0, shield: 0, h: 0, vh: 0, jump: false,
-      item: null, count: 0, roll: 0, think: 0, lane: lat, laneWait: 0, pitch: 0, yawV: 0, turnW: 0, done: 0, coin: 0, rocket: 0, slow: 0, ring: 0, combo: 0, inp: { up:0, down:0, steer:0, drift:0 } });
+      item: null, count: 0, roll: 0, think: 0, lane: lat, laneWait: 0, pitch: 0, yawV: 0, turnW: 0, done: 0, coin: 0, rocket: 0, slow: 0, ring: 0, combo: 0, dodge: 0, inp: { up:0, down:0, steer:0, drift:0 } });
   }
   player = karts.find(k => k.me); karts.forEach(k => { if (k.remote && k.name) nameTag(k); }); order = karts.slice(); dashReady = false; resetHazards();
 }
@@ -1254,7 +1256,7 @@ function useItem(k) {
   if (!k.item || k.roll > 0 || k.spin > 0 || k.fall > 0 || k.rocket > 0 || G.mode !== 'race' || G.paused || (k.me && k.auto)) return;
   const it = k.item.replace('3', ''), first = order[0] === k;
   if (first && (it === 'hunter' || it === 'cloud')) { if (k.me) { SFX.bump(); hint('1位のときは使えません'); } return; }
-  if (it === 'dash') boost(k, 1.3);
+  if (it === 'dash') { boost(k, 1.3); k.dodge = DODGE; }
   if (it === 'coin') { addCoin(k, 2); if (k.me) SFX.coin(); }
   if (it === 'rocket') { k.rocket = ROCKET_TIME; k.slow = 0; k.drift = 0; k.charge = 0; k.glide = k.jump = false; if (near(k)) SFX.rocket(); }
   if (it === 'cloud') { sleepAll(k); tell({ k:'cloud', o: k.n }); }
@@ -1332,7 +1334,7 @@ function stepKart(k, dt) {
   const inp = k.inp;
   if (k.auto) think(k, dt);
   else { inp.steer = clamp(steerT || key.r - key.l, -1, 1); inp.down = key.down; inp.up = key.down ? 0 : (isTouch || key.up); inp.drift = key.drift; }
-  for (const n of ['boost', 'spin', 'safe', 'shield', 'roll', 'slow']) k[n] = Math.max(0, k[n] - dt);
+  for (const n of ['boost', 'spin', 'safe', 'shield', 'roll', 'slow', 'dodge']) k[n] = Math.max(0, k[n] - dt);
   if (k.me && k.roll === 0 && k.wasRoll) { k.wasRoll = false; SFX.box(); if (k.item) hint(ITEMS[k.item][0]); }
   k.steer += clamp(inp.steer - k.steer, -dt * 7, dt * 7);
 
@@ -1402,9 +1404,15 @@ function stepShots(dt) {
   for (let n = shots.length - 1; n >= 0; n--) {
     const s = shots[n]; s.age += dt;
     if (s.hunter) {   // 1位を追いかけ、追いついたら爆発する
-      const t = s.target, gap = (t.prog - s.i) * T.gap; s.i += Math.max(0, Math.min(gap, Math.max(105, t.speed + 45) * dt)) / T.gap; s.lat += (gap < 60 ? t.lat - s.lat : -s.lat) * Math.min(1, dt * 4);
+      if (s.miss) {   // よけられたら、前へ飛んでいって爆発する
+        s.miss -= dt; s.i += 120 * dt / T.gap; s.o.position.copy(at(s.i, s.lat, 1.5 + (.7 - s.miss) * 12)); s.o.rotation.z += dt * 14;
+        if (s.miss <= 0) { burst(s.o.position, ['#ffd21f', '#f0383f', '#6a3fc4', '#fff'], 24); if (near(s.target)) SFX.boom(); scene.remove(s.o); shots.splice(n, 1); } continue;
+      }
+      const t = s.target, gap = (t.prog - s.i) * T.gap, v = gap < 45 ? t.speed + 45 : Math.max(105, t.speed + 45); s.i += Math.max(0, Math.min(gap, v * dt)) / T.gap;   // 近づいたら、よけるタイミングを計れるように一定の速さで迫る s.lat += (gap < 60 ? t.lat - s.lat : -s.lat) * Math.min(1, dt * 4);
       const p = at(s.i, s.lat, mix(1.2, 5, smooth(5, 40, gap)) + (gap < 40 ? t.h : 0)); s.o.position.copy(p); s.o.rotation.set(0, yawAt(s.i), Math.sin(s.age * 9) * .25); puff(p.x, p.y, p.z, Math.random() < .5 ? '#c9a6ff' : '#ffd21f', .6, .5, 0, 0, 0);
-      const hit = gap < 2.5; if (hit) { burst(s.o.position, ['#ffd21f', '#f0383f', '#6a3fc4', '#fff'], 34); if (near(t)) SFX.boom(); for (const k of karts) if (k === t || (k !== s.owner && Math.hypot(k.x - t.x, k.z - t.z, k.y - t.y) < 4.5)) hurt(k); }
+      const hit = gap < 2.5;
+      if (hit && (t.dodge > 0 || t.rocket > 0 || (t.remote && t.boost > 1.1))) { s.miss = .7; if (t.me) { SFX.dodge(); say('よけた!', 1); burst(t, ['#3af0ff', '#fff36a', '#ffffff'], 20); } continue; }   // ほかの人の画面では、ダッシュした直後かどうかで見分ける
+      if (hit) { burst(s.o.position, ['#ffd21f', '#f0383f', '#6a3fc4', '#fff'], 34); if (near(t)) SFX.boom(); for (const k of karts) if (k === t || (k !== s.owner && Math.hypot(k.x - t.x, k.z - t.z, k.y - t.y) < 4.5)) hurt(k); }
       if (hit || t.done || s.age > 30) { scene.remove(s.o); shots.splice(n, 1); } continue;
     }
     const before = s.i; s.i += 76 * dt / T.gap;
@@ -1546,14 +1554,14 @@ function hud(dt) {
   const names = Object.keys(ITEMS); let ic = '';
   if (p.item) ic = p.roll > 0 ? ICON[names[Math.floor(p.roll * 24) % names.length]].replace('>N<', '>3<') : p.item.endsWith('3') ? (p.count > 1 ? ICON[p.item].replace('>N<', `>${p.count}<`) : ICON[p.item.slice(0, -1)]) : ICON[p.item];
   setHTML('slot', ic);
-  const hunted = shots.some(s => s.hunter && s.target === p), chased = hunted || shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - yawAt(p.i)) < -.3;
-  if (chased && clock > alertAt) { SFX.alert(); alertAt = clock + .45; }
+  const hunt = shots.find(s => s.hunter && !s.miss && s.target === p), hunted = !!hunt, huntGap = hunted ? Math.max(0, (p.prog - hunt.i) * T.gap) : 0, chased = hunted || shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - yawAt(p.i)) < -.3;
+  if (chased && clock > alertAt) { SFX.alert(); alertAt = clock + (hunted ? clamp(huntGap / 160, .09, .45) : .45); }   // 近いほど警告音が速くなる
   if (p.roll > 0 && clock > tickAt) { SFX.tick(); tickAt = clock + .08; }
   // 前から来る敵が近づいたら知らせる
   let front = false;
   if (G.mode === 'race') for (const h of hazards) if (h.type === 'foe') { const d = h.on && h.gone <= 0 ? (h.i - p.i + T.n) % T.n * T.gap : 999; if (d < 110 && d > 4) { front = true; if (!h.warned) { h.warned = true; SFX.warn(); } } else h.warned = false; }
   $('touch').classList.toggle('cnt', G.mode === 'count');
-  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : view.rot && G.t > 3 ? 'スマホを横に持ってね' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? 'トップハンターにねらわれている!' : chased ? 'うしろからボールが来ている!' : front ? `前から${T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
+  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : view.rot && G.t > 3 ? 'スマホを横に持ってね' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? (huntGap > 60 ? 'トップハンターにねらわれている!' : `トップハンター あと${Math.ceil(huntGap / 5) * 5}m`) : chased ? 'うしろからボールが来ている!' : front ? `前から${T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
   if (G.mode === 'count' && G.t <= 3) { const n = String(Math.ceil(G.t)); if ($('big').textContent !== n) say(n, 1.1); }
   if (G.mode === 'race' && G.time < .1 && $('big').textContent !== 'GO!') say('GO!', .9);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('big').textContent = ''; }
@@ -1662,7 +1670,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 7;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 8;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1856,7 +1864,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '11';
+const VERSION = '12';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
