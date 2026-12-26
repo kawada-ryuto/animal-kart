@@ -1392,7 +1392,7 @@ function stepKart(k, dt) {
   k.y = k.gy + k.h;
 
   // ダッシュ板・ジャンプ台・箱・わな
-  for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < (p.type === 'ring' ? 4 : .8)) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'ring') { if (k.ring !== p.n) ringHit(k, p); } else if (p.type === 'hop') { if (!k.jump && k.speed > 8) { k.jump = true; k.vh = 16; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .85); if (k.me) SFX.hop(); if (near(k)) burst(k, ['#ff6a6a', '#ffffff'], 6); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 11.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
+  for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < (p.type === 'ring' ? 4 : .8)) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'ring') { if (k.ring !== p.n) ringHit(k, p); } else if (p.type === 'hop') { if (!k.jump && k.speed > 8) { k.jump = true; k.vh = 16; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .85); if (k.me) SFX.hop(); if (near(k)) burst(k, ['#ff6a6a', '#ffffff'], 6); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 13.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
   collect(k);
   for (let n = traps.length - 1; n >= 0; n--) { const t = traps[n]; if (k.h < .8 && Math.abs(t.o.position.y - k.y) < 3 && Math.hypot(t.o.position.x - k.x, t.o.position.z - k.z) < 2.3 && (t.age > .7 || t.owner !== k)) { hurt(k); tell({ k:'trap', id: t.id }); scene.remove(t.o); traps.splice(n, 1); } }
 
@@ -1856,7 +1856,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '10';
+const VERSION = '11';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
