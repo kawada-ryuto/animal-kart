@@ -1054,6 +1054,25 @@ function stepParts(dt) {
 /* ===== 7. 音(音声ファイルは使わず、その場で音を作る) ===== */
 const vol = { bgm: 60, se: 70, ...load('vol', {}) };   // 変更: 音量(0〜100)。曲と効果音を別々に持つ
 let AC = null, master, muffle = null, engine, engineGain, skidGain, bgmOut, seOut, beat = 0, nextBeat = 0;
+// iPhoneでは、別のアプリから戻ると音の装置(AudioContext)が止まったままになることがある。
+// そのときは、戻ってから最初に画面をさわった瞬間に装置を作り直す(iPhoneは、さわったときしか音を始められない)
+let stale = false, lastClock = -1;
+function comeBack() {
+  if (!AC) return;
+  AC.resume().catch(() => {});
+  if (!isTouch) { const c = AC, t = c.currentTime; setTimeout(() => { if (c === AC && c.state === 'running' && c.currentTime > t) stale = false; }, 600); }   // PCは、ふつうに再開できていれば作り直さない
+}
+function wakeAudio() {
+  if (!AC || document.hidden) return;
+  if (stale) { const old = AC; stale = false; AC = null; noiseBuf = null; nextBeat = 0; lastClock = -1; old.close().catch(() => {}); audioOn(); }
+  else if (AC.state !== 'running') AC.resume().catch(() => {});
+}
+for (const type of ['touchend', 'click', 'keydown']) addEventListener(type, wakeAudio, true);
+setInterval(() => {   // 電話などで音が止められたときや、動いているのに時間が進まないときも作り直す
+  if (!AC || document.hidden) return;
+  if (AC.state === 'interrupted' || (AC.state === 'running' && AC.currentTime === lastClock)) stale = true;
+  lastClock = AC.currentTime;
+}, 1000);
 function audioOn() {
   if (!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
@@ -1185,7 +1204,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; });
 const releaseAll = () => { for (const k in key) key[k] = 0; steerT = 0; $('knob').style.transform = ''; document.querySelectorAll('#touch .dn').forEach(b => b.classList.remove('dn')); };
 addEventListener('blur', releaseAll);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!NET.on && (G.mode === 'race' || G.mode === 'count')) setPause(true); if (AC) AC.suspend(); } else if (AC) AC.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!NET.on && (G.mode === 'race' || G.mode === 'count')) setPause(true); if (AC) { stale = true; AC.suspend().catch(() => {}); } } else comeBack(); });
+addEventListener('pageshow', e => { if (e.persisted && AC) { stale = true; comeBack(); } });
 addEventListener('contextmenu', e => e.preventDefault());
 $('touch').addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // 長押しメニューを出さない
 function hold(id, down, up) {
@@ -1899,7 +1919,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '13';
+const VERSION = '14';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
