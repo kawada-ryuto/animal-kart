@@ -117,6 +117,24 @@ button:disabled{opacity:.55;cursor:default}
   body.ls #map{width:100px}body.ls #list li{padding-block:0;font-size:13px}body.ls #list img{height:24px;width:24px}
   body.ls #bBrake{bottom:134px;width:58px;height:58px}
 body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-1}body.pt #start .go{padding-inline:6px}body.pt #start .sub,body.pt #start .net{font-size:14px}
+/* メニューのタブ。画面が低いときや縦長のときは、1種類ずつ表示してスクロールをなくす */
+#tabs button{border:0;border-radius:14px;background:rgba(29,35,64,.14);padding:5px 4px;min-height:46px;font-size:14px;line-height:1.3}
+#tabs small{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tabs .on{background:var(--ink);color:#fff}
+body:not(.tabs) #tabs{display:none}body.tabs #menu section:not(.on){display:none}body.tabs #menu section h2{font-size:14px}
+body.tabs #start{margin-top:auto}
+body.ls #menu{width:calc(60*var(--vw,1vw));padding:10px 12px;gap:8px}body.ls #start{bottom:-10px;padding:6px 0 10px;gap:8px}
+body.ls.tabs #menu section[data-tab="0"] h2,body.ls.tabs #menu section[data-tab="1"] h2{display:none}
+body.ls #chars{gap:6px}body.ls #chars .pick{padding:3px;font-size:12px}body.ls #chars img{width:calc(14*var(--vh,1vh))}body.ls #about{margin-top:4px;font-size:12px}
+body.ls #courses{gap:8px}body.ls #courses .pick{min-height:54px}
+body.ls #online>div{width:min(700px,100%)}body.ls #oLobby:not([hidden]){display:block;columns:2;column-gap:16px}body.ls #oLobby>*{break-inside:avoid;margin-bottom:8px}body.ls #oLobby h3{margin-top:0}body.ls #oStart{width:100%}
+#start .go{word-break:keep-all}
+body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls #pause .go{font-size:16px;padding:12px 6px}
+#how .btns{display:flex;gap:10px}#how .btns .go{flex:2}#how .btns #bHowBack{flex:1;padding-inline:8px;white-space:nowrap}
+@media (max-height:350px){body.ls #tabs button{min-height:40px;padding:3px}body.ls #menu{gap:6px;padding-top:7px}body.ls #courses{gap:6px}body.ls #courses .pick{min-height:48px;padding-block:3px}body.ls #chars img{height:calc(12.5*var(--vh,1vh));width:auto}}
+/* 下に続きがあるときの目印 */
+.more{position:sticky;bottom:0;height:0;z-index:2;pointer-events:none;text-align:center}
+.more span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:99px;padding:5px 16px;font-size:13px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#how .more{bottom:88px}#menu .more{bottom:76px}
 </style>
 </head>
 <body>
@@ -126,12 +144,13 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
 
 <h1 id="title">アニマル<br>カートGP</h1>
 <div id="menu">
-  <section><h2>ドライバー</h2><div id="chars"></div><p id="about"></p></section>
-  <section><h2>コース</h2><div id="courses" class="two"></div></section>
-  <section><h2>スピード</h2><div id="levels" class="three"></div></section>
-  <section><h2>CPU(ライバル)の強さ</h2><div id="cpus" class="five"></div></section>
+  <div id="tabs" class="three" role="tablist"></div>
+  <section data-tab="0"><h2>ドライバー</h2><div id="chars"></div><p id="about"></p></section>
+  <section data-tab="1"><h2>コース</h2><div id="courses" class="two"></div></section>
+  <section data-tab="2"><h2>スピード</h2><div id="levels" class="three"></div></section>
+  <section data-tab="2"><h2>CPU(ライバル)の強さ</h2><div id="cpus" class="five"></div></section>
   <div id="start"><button class="go" id="bGP">グランプリ</button>
-  <button class="go sub" id="bOne">このコースだけ走る</button><button class="go net" id="bOnline">みんなで対戦</button></div>
+  <button class="go sub" id="bOne">このコース<wbr>だけ走る</button><button class="go net" id="bOnline">みんなで対戦</button></div>
 </div>
 
 <div id="hud" hidden>
@@ -150,9 +169,9 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
   <button id="bDrift">ドリフト</button>
   <button id="bAccel">アクセル</button>
 </div>
-<div id="tools"><button id="bHow">操作説明</button><button id="bSound">音量</button><button id="bPause" hidden>一時停止</button></div>
+<div id="tools"><button id="bBack" hidden>◀ 戻る</button><button id="bHow">操作説明</button><button id="bSound">音量</button><button id="bPause" hidden>一時停止</button></div>
 <div id="pause" class="panel" hidden><div><h2 id="pTitle">一時停止中</h2><div class="btns">
-  <button class="go" id="bResume">つづける</button><button class="go sub" id="bRetry">最初からやり直す</button><button class="go sub" id="bVol2">音量</button><button class="go sub" id="bHow2">操作説明</button><button class="go sub" id="bQuit">メニューへ戻る</button></div></div></div>
+  <button class="go" id="bResume">つづける</button><button class="go sub" id="bQuit">メニューへ戻る</button><button class="go sub" id="bRetry">最初からやり直す</button><button class="go sub" id="bVol2">音量</button><button class="go sub" id="bHow2">操作説明</button></div></div></div>
 <div id="result" class="panel" hidden><div><h2 id="rTitle"></h2><ol id="list"></ol><div class="btns">
   <button class="go" id="bNext"></button><button class="go sub" id="bMenu">メニューへ戻る</button></div></div></div>
 
@@ -187,7 +206,7 @@ body.pt #start{grid-template-columns:1fr 1fr}body.pt #start #bGP{grid-column:1/-
   <h3>コツ</h3>
   <ul><li id="dash1"></li><li>コインは10枚まで持てる。持っているほど少し速くなり、スピンや落下で2枚なくす</li><li>プレゼント箱を取るとアイテムがもらえる。順位が低いほど、強いアイテムが出やすい</li><li>芝生や砂に出ると遅くなり、ドリフトもできない</li><li>フェンスのない橋から落ちると、道にもどるまで時間がかかる</li><li>滝のスライダーと土管の中では、前へ押し流されて速くなる</li><li>敵、火柱、ゆれる玉に当たるとスピン。よけるか、バリアやジャンプでかわそう</li></ul>
   <h3>アイテム(下ほど、順位が低いときに出やすい)</h3><dl id="items"></dl>
-  <div class="btns"><button class="go" id="bHowOk">とじる</button></div></div></div>
+  <div class="btns"><button class="go sub" id="bHowBack">◀ 戻る</button><button class="go" id="bHowOk">とじる</button></div></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1453,7 +1472,7 @@ function step(dt) {
 let sayT = 0, bumpAt = 0;
 addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#touch')) { audioOn(); SFX.click(); } });
 function say(s, t) { $('big').textContent = s; sayT = t; }
-function show(race) { for (const id of ['title', 'menu']) $(id).hidden = race; $('hud').hidden = !race; $('touch').hidden = !race || !isTouch; $('bPause').hidden = !race; $('bHow').hidden = race; $('result').hidden = $('pause').hidden = true; resize(); }
+function show(race) { for (const id of ['title', 'menu']) $(id).hidden = race; $('hud').hidden = !race; $('touch').hidden = !race || !isTouch; $('bPause').hidden = $('bBack').hidden = !race; $('bHow').hidden = race; $('result').hidden = $('pause').hidden = true; resize(); }
 // 縦に持ったままでも横画面で遊べるようにする。Androidは画面の向きを横に固定し、できない端末(iPhoneなど)は resize で表示を回す
 function goLandscape() {
   if (!isTouch || innerWidth >= innerHeight || !document.documentElement.requestFullscreen || document.fullscreenElement) return;
@@ -1462,14 +1481,14 @@ function goLandscape() {
 function startRace() {
   goLandscape(); if (document.activeElement) document.activeElement.blur();
   if (T.ci !== sel.co) buildWorld(sel.co);
-  setupRace(); releaseAll(); G.mode = 'count'; G.t = isTouch && innerWidth < innerHeight && !NET.roster ? 6.4 : 4.4; G.time = 0; G.paused = false; camYaw = null; show(true); say(COURSES[sel.co].name, 1.3); audioOn();
+  setupRace(); releaseAll(); G.mode = 'count'; G.t = 4.4; G.time = 0; G.paused = false; camYaw = null; show(true); say(COURSES[sel.co].name, 1.3); audioOn();
 }
-function toMenu() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); G.mode = 'menu'; G.paused = false; G.gp = false; show(false); refreshMenu(); }
+function toMenu() { G.mode = 'menu'; G.paused = false; G.gp = false; show(false); refreshMenu(); }
 function setPause(p) { if (G.mode !== 'race' && G.mode !== 'count' && p) return; G.paused = p && !NET.on; $('pause').hidden = !p; $('bRetry').hidden = NET.on; $('pTitle').textContent = NET.on ? 'メニュー(レースは続いています)' : '一時停止中'; $('bQuit').textContent = NET.on ? '部屋を出る' : 'メニューへ戻る'; if (p) releaseAll(); }
 function finish() {
   G.mode = 'end'; G.t = 0; const r = karts.filter(k => k.done).length, best = load('best3', {}), id = sel.co + '-' + sel.lv;
   G.record = !best[id] || player.done < best[id]; if (G.record) { best[id] = player.done; save('best3', best); }
-  say(karts.length === 1 ? 'ゴール!' : r === 1 ? '優勝!' : r + '位でゴール!', 3); (r === 1 ? SFX.win : SFX.goal)(); $('touch').hidden = true; $('bPause').hidden = true;
+  say(karts.length === 1 ? 'ゴール!' : r === 1 ? '優勝!' : r + '位でゴール!', 3); (r === 1 ? SFX.win : SFX.goal)(); $('touch').hidden = true; $('bPause').hidden = $('bBack').hidden = true;
 }
 function showResult() {
   G.mode = 'result'; $('hud').hidden = true; $('bNext').disabled = false; $('bMenu').textContent = 'メニューへ戻る';
@@ -1488,6 +1507,8 @@ $('bMenu').onclick = $('bQuit').onclick = () => { if (NET.on) leave(); else toMe
 $('bResume').onclick = () => { $('bResume').blur(); setPause(false); };
 $('bRetry').onclick = startRace;
 $('bPause').onclick = () => setPause(true);
+// 戻る:スタート前ならすぐにメニューへ。レース中と対戦中は、押しまちがいで終わらないように一度たしかめる
+$('bBack').onclick = () => { if (G.mode === 'count' && !NET.on && !G.gp) return toMenu(); setPause(true); if (!NET.on) $('pTitle').textContent = 'メニューへ戻る?'; };
 $('bGP').onclick = () => { G.gp = true; G.pts = CHARS.map(() => 0); sel.co = 0; firstHow(startRace); };
 $('bOne').onclick = () => { G.gp = false; firstHow(startRace); };
 // 変更: 音量メニュー。レース中に開いたときは一時停止する
@@ -1502,7 +1523,8 @@ $('bSoundOk').onclick = () => { $('sound').hidden = true; };
 
 // 変更: 操作説明。ページを開いて最初のレースの前に必ず出す
 let howSeen = false, howNext = null;
-function openHow(next) { howNext = next; howSeen = true; $('bHowOk').textContent = next ? 'レースを始める' : 'とじる'; $('how').hidden = false; $('how').firstElementChild.scrollTop = 0; $('bHowOk').focus({ preventScroll: true }); }
+function openHow(next) { howNext = next; howSeen = true; $('bHowOk').textContent = next ? 'レースを始める' : 'とじる'; $('bHowBack').hidden = !next; $('how').hidden = false; $('how').firstElementChild.scrollTop = 0; $('bHowOk').focus({ preventScroll: true }); }
+$('bHowBack').onclick = () => { $('how').hidden = true; howNext = null; howSeen = G.gp = false; };   // レースを始めずにメニューへ
 $('bHowOk').onclick = () => { $('how').hidden = true; const f = howNext; howNext = null; if (f) f(); };
 $('bHow').onclick = $('bHow2').onclick = () => openHow(null);
 const firstHow = start => { audioOn(); if (howSeen) start(); else openHow(start); };
@@ -1514,6 +1536,11 @@ function makeFaces() {   // ドライバーの顔写真を3Dから撮る
   c.position.set(1.1, 2.7, 5.4); c.lookAt(0, 2.12, 0); renderer.setPixelRatio(1); renderer.setSize(144, 144, false); renderer.setClearColor('#fff', 0);
   faces = CHARS.map((_, i) => { const m = new THREE.Mesh(kartGeos[i], vmat); s.add(m); renderer.setClearColor('#cfeeff', 1); renderer.render(s, c); s.remove(m); return $('c').toDataURL('image/png'); });
 }
+let tab = 0;   // メニューで開いているタブ
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; refreshMenu(); } };
+// スクロールできる画面には、いちばん下に着くまで「下につづく」を出す
+const cues = [$('menu'), ...document.querySelectorAll('.panel>div')].map(el => { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = '<span>▼ 下につづく</span>'; el.insertBefore(m, el.id === 'menu' ? $('start') : el.parentNode.id === 'how' ? el.lastElementChild : null); return [el, m]; });
+setInterval(() => { for (const [el, m] of cues) m.hidden = !el.clientHeight || el.scrollHeight - el.clientHeight - el.scrollTop < 14; }, 250);
 function refreshMenu() {
   const pick = (id, arr, k, html) => {
     if (!$(id).children.length) { $(id).innerHTML = arr.map((o, i) => `<button class="pick" data-i="${i}">${html(o, i)}</button>`).join('');
@@ -1522,12 +1549,15 @@ function refreshMenu() {
   };
   pick('chars', CHARS, 'ch', (o, i) => `<img alt="" src="${faces[i]}">${o.name}`);
   pick('courses', COURSES, 'co', o => `${o.name}<small>${o.sub}</small>`); pick('levels', LEVELS, 'lv', o => o.name); pick('cpus', CPU, 'cpu', o => o.name);
+  const now3 = [['ドライバー', CHARS[sel.ch].name], ['コース', COURSES[sel.co].name], ['スピード・CPU', LEVELS[sel.lv].name + '・' + CPU[sel.cpu].name]];
+  $('tabs').innerHTML = now3.map(([a, v], i) => `<button role="tab" data-i="${i}" class="${i === tab ? 'on' : ''}" aria-selected="${i === tab}">${a}<small>${v}</small></button>`).join('');
+  document.querySelectorAll('#menu section').forEach(e => e.classList.toggle('on', +e.dataset.tab === tab));
   const c = CHARS[sel.ch], b = load('best3', {})[sel.co + '-' + sel.lv];
   $('about').textContent = `${c.animal}:${c.about}` + (b ? `/最高記録 ${fmt(b)}` : '');
   save('sel', sel); if (T.ci !== sel.co) buildWorld(sel.co); setupRace();
   karts.forEach(k => { k.m.root.visible = k.me; }); player.x = T.p[0].x; player.z = T.p[0].z; const q = at(6, 0); player.x = q.x; player.z = q.z; player.gy = player.y = q.y; player.i = 6; player.head = player.dir = yawAt(6);
 }
-$('bGP').textContent = `グランプリ(${COURSES.length}コース)`;
+$('bGP').textContent = `グランプリ\u200b(${COURSES.length}コース)`;
 const K = t => `<kbd>${t}</kbd>`;
 $('keys').innerHTML = (isTouch ? [['曲がる', '左下のハンドルを左右にすべらせる'], ['アクセル', '走り出したら自動'], ['ブレーキ', K('ブレーキ')], ['アイテム', K('アイテム')]]
   : [['曲がる', K('←') + K('→')], ['アクセル', K('↑') + ' を押し続ける'], ['ブレーキ', K('↓')], ['アイテム', K('スペース')], ['一時停止', K('P')]]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
@@ -1561,7 +1591,7 @@ function hud(dt) {
   let front = false;
   if (G.mode === 'race') for (const h of hazards) if (h.type === 'foe') { const d = h.on && h.gone <= 0 ? (h.i - p.i + T.n) % T.n * T.gap : 999; if (d < 110 && d > 4) { front = true; if (!h.warned) { h.warned = true; SFX.warn(); } } else h.warned = false; }
   $('touch').classList.toggle('cnt', G.mode === 'count');
-  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : view.rot && G.t > 3 ? 'スマホを横に持ってね' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? (huntGap > 60 ? 'トップハンターにねらわれている!' : `トップハンター あと${Math.ceil(huntGap / 5) * 5}m`) : chased ? 'うしろからボールが来ている!' : front ? `前から${T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
+  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? (huntGap > 60 ? 'トップハンターにねらわれている!' : `トップハンター あと${Math.ceil(huntGap / 5) * 5}m`) : chased ? 'うしろからボールが来ている!' : front ? `前から${T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
   if (G.mode === 'count' && G.t <= 3) { const n = String(Math.ceil(G.t)); if ($('big').textContent !== n) say(n, 1.1); }
   if (G.mode === 'race' && G.time < .1 && $('big').textContent !== 'GO!') say('GO!', .9);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('big').textContent = ''; }
@@ -1637,14 +1667,19 @@ function draw(dt) {
   moveScenery(dt); moveTags(); hud(dt); renderer.render(scene, camera);
 }
 const view = { w: innerWidth, h: innerHeight, rot: false };   // 今の画面の大きさ(回して表示しているときは、回したあとの幅と高さ)
+let typing = false, typeT = 0;   // 文字の入力中は、キーボードの向きに合わせて画面を回さない
+for (const id of ['oName', 'oCode']) {
+  $(id).addEventListener('focus', () => { clearTimeout(typeT); typing = true; resize(); });
+  $(id).addEventListener('blur', () => { typeT = setTimeout(() => { typing = false; resize(); }, 500); });   // すぐに回すと、次に押したボタンの位置がずれてしまう
+}
 function resize() {
-  const rot = isTouch && innerWidth < innerHeight && G.mode !== 'menu', w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight, app = $('app');
+  const rot = isTouch && innerWidth < innerHeight && !typing, w = rot ? innerHeight : innerWidth, h = rot ? innerWidth : innerHeight, app = $('app');
   Object.assign(view, { w, h, rot }); app.classList.toggle('rot', rot);
   Object.assign(app.style, rot ? { width: w + 'px', height: h + 'px', transform: `translateX(${h}px) rotate(90deg)` } : { width: '', height: '', transform: '' });
   app.style.setProperty('--vw', w / 100 + 'px'); app.style.setProperty('--vh', h / 100 + 'px');
-  document.body.classList.toggle('pt', w <= h); document.body.classList.toggle('ls', w > h && h <= 480);
+  document.body.classList.toggle('pt', w <= h); document.body.classList.toggle('ls', w > h && h <= 480); document.body.classList.toggle('tabs', w <= h || h <= 800);
   renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h, false); camera.aspect = w / h;
-  if (!$('menu').hidden) { const r = $('menu').getBoundingClientRect(); if (w > h) camera.setViewOffset(w, h, r.width / 2, 0, w, h); else camera.setViewOffset(w, h, 0, r.height / 2 - 24, w, h); } else camera.clearViewOffset();
+  if (!$('menu').hidden) { const m = $('menu'); if (w > h) camera.setViewOffset(w, h, m.offsetWidth / 2, 0, w, h); else camera.setViewOffset(w, h, 0, m.offsetHeight / 2 - 24, w, h); } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -1864,7 +1899,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '12';
+const VERSION = '13';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
