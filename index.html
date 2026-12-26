@@ -1052,7 +1052,7 @@ function stepParts(dt) {
 }
 
 /* ===== 7. 音(音声ファイルは使わず、その場で音を作る) ===== */
-const vol = { bgm: 60, se: 70, ...load('vol', {}) };   // 変更: 音量(0〜100)。曲と効果音を別々に持つ
+const vol = { bgm: 50, se: 60, ...load('vol', {}) };   // 音量(0〜100)。曲と効果音を別々に持つ
 let AC = null, master, muffle = null, engine, engineGain, skidGain, bgmOut, seOut, beat = 0, nextBeat = 0;
 // iPhoneでは、別のアプリから戻ると音の装置(AudioContext)が止まったままになることがある。
 // そのときは、戻ってから最初に画面をさわった瞬間に装置を作り直す(iPhoneは、さわったときしか音を始められない)
@@ -1076,7 +1076,7 @@ setInterval(() => {   // 電話などで音が止められたときや、動い�
 function audioOn() {
   if (!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination); // 音が割れるのを防ぐ
+    const comp = AC.createDynamicsCompressor(), out = AC.createGain(); out.gain.value = .65; comp.connect(out); out.connect(AC.destination); // .65が全体の大きさ。 // 音が割れるのを防ぐ
     master = AC.createGain(); muffle = AC.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 20000; under = null; master.connect(muffle); muffle.connect(comp); master.gain.value = .7;
     bgmOut = AC.createGain(); bgmOut.connect(master); seOut = AC.createGain(); seOut.connect(master); setVol();
     engine = AC.createOscillator(); engine.type = 'sawtooth'; const lp = AC.createBiquadFilter(); lp.frequency.value = 420; engineGain = AC.createGain(); engineGain.gain.value = 0;
@@ -1919,7 +1919,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '14';
+const VERSION = '15';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
