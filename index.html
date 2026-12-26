@@ -728,9 +728,14 @@ function buildWorld(ci) {
   const stripe = canvasTex(128, 128, q => { q.fillStyle = '#1677d8'; q.fillRect(0, 0, 128, 128); q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 128); }); stripe.repeat.set(.3, .3);
   for (const [f, type] of (co.jump || []).map(f => [f, 'jump']).concat((co.glide || []).map(f => [f, 'glide']))) { const i = Math.round(f * T.n); const o = put(add(rgeo, new THREE.MeshLambertMaterial({ map: stripe, emissive:'#222' }), 2), i, 0, 0); o.rotation.order = 'YXZ'; o.rotation.x = slope(i); pads.push({ i, lat: 0, w: W + .5, type }); }
 
-  // コイン:2枚ずつ、1周の22か所に散らす。左右の位置も毎回変える。箱・ジャンプ台・谷の近くはさける
+  // コイン:3枚1組で、1周の10か所に散らす。縦1列と横1列を交互に置く。箱・ジャンプ台・谷の近くはさける
   const busy = i => T.zone[i % T.n] === 2 || co.box.some(f => Math.abs(i % T.n - f * T.n) < 7) || (co.hop || []).some(f => i % T.n > f * T.n - 5 && i % T.n < f * T.n + 26) || pads.some(p => p.type !== 'dash' && i % T.n > p.i - 5 && i % T.n < p.i + 26);
-  for (let g = 0; g < 22; g++) { let i = Math.round((g + .4) / 22 * T.n), n = 0; while (n++ < 30 && [0, 5].some(d => busy(i + d))) i++; if (n >= 30) continue; const lat = Math.sin(g * 2.4) * (W - 3.5); for (const d of [0, 5]) coins.push({ i: (i + d) % T.n, lat: lat + (d ? (lat > 0 ? -2.5 : 2.5) : 0), wait: 0 }); }
+  for (let g = 0; g < 10; g++) {
+    let i = Math.round((g + .4) / 10 * T.n), n = 0; while (n++ < 60 && [0, 3, 6].some(d => busy(i + d))) i++;
+    if (n >= 60) continue;
+    const lat = [-6, 0, 6, 5, -5][g % 5], tate = g % 2 === 0;
+    for (const q of [-1, 0, 1]) coins.push({ i: (i + (tate ? 3 + q * 3 : 3)) % T.n, lat: lat + (tate ? 0 : q * 2.8), wait: 0 });
+  }
   coinM = new THREE.InstancedMesh(bake(lite([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[DOT,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [DOT,'#e09a00',x,y,z*.13,.12,.13,.05])])])), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
   rings = [];
   for (const [f, lat] of co.rings || []) { const i = Math.round(f * T.n), o = put(add(new THREE.TorusGeometry(3.3, .38, 8, 28), new THREE.MeshBasicMaterial({ color:'#ffffff' })), i, lat, 2.6); o.rotation.order = 'YXZ'; rings.push(o); pads.push({ i, lat, w: 3.3, type:'ring', n: rings.length }); }
@@ -1705,7 +1710,8 @@ function draw(dt) {
   karts.forEach(k => poseKart(k, dt)); stepParts(dt); moveCamera(dt);
   let shown = 0; coins.forEach((c, i) => {   // 近くにあるコインだけ描く
     if (c.wait > 0) return; if (!c.p) c.p = at(c.i, c.lat, 1.35 + bankAt(c.i, c.lat)); if (Math.hypot(c.p.x - camera.position.x, c.p.z - camera.position.z) > 170) return;
-    cObj.position.copy(c.p); cObj.rotation.y = clock * 3 + i * .3; cObj.updateMatrix(); coinM.setMatrixAt(shown++, cObj.matrix);
+    cObj.position.copy(c.p); cObj.rotation.y = clock * 3 + Math.floor(i / 3);   // 1組の3枚は、向きをそろえて回す
+    cObj.updateMatrix(); coinM.setMatrixAt(shown++, cObj.matrix);
   }); coinM.count = shown; coinM.instanceMatrix.needsUpdate = true;
   boxes.forEach((b, i) => { b.o.rotation.y = clock * 1.8 + i; b.o.position.y = b.y + Math.sin(clock * 2.5 + i) * .2; });
   spinners.forEach((b, i) => { b.position.y = b.userData.y + Math.sin(clock * .5 + i) * 2.5; });
@@ -1765,7 +1771,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 8;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 9;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1959,7 +1965,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '16';
+const VERSION = '17';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
