@@ -344,10 +344,11 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('animalkar
 const fmt = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
 
 /* ===== 3. 3Dの準備 ===== */
+const isTouch = matchMedia('(pointer:coarse)').matches;   // スマホやタブレットか
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
 let pixelRatio = Math.min(devicePixelRatio || 1, 1.75);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // スマホでは軽い方の影を使う
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(62, 1, .3, 1500);
 const hemi = new THREE.HemisphereLight('#fff', '#888', .6);
@@ -382,6 +383,22 @@ function rawGeo(P, N, C) {
 }
 const BALL = new THREE.SphereGeometry(1, 18, 14), LOW = new THREE.IcosahedronGeometry(1, 1), BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 18), CONE = new THREE.ConeGeometry(1, 1, 14), RING = new THREE.TorusGeometry(1, .2, 8, 20);
+// 小さい物や遠くの物に使う、面の少ない形。lite() で部品の形をまとめて置きかえる
+const LITE = new Map([[BALL, new THREE.SphereGeometry(1, 10, 7)], [CYL, new THREE.CylinderGeometry(1, 1, 1, 10)], [CONE, new THREE.ConeGeometry(1, 1, 9)]]);
+const DOT = new THREE.SphereGeometry(1, 6, 4);
+const lite = parts => parts.map(([g, ...rest]) => [LITE.get(g) || g, ...rest]);
+// 同じ形をたくさん置く。150mごとの区画に分けておくと、画面に映らない区画は描かれないので軽い
+function scatter(geo, mats, shadow) {
+  const cells = new Map(), v = new THREE.Vector3(); geo.computeBoundingSphere();
+  for (const m of mats) { v.setFromMatrixPosition(m); const key = Math.floor(v.x / 150) + ',' + Math.floor(v.z / 150); if (!cells.has(key)) cells.set(key, []); cells.get(key).push(m); }
+  for (const list of cells.values()) {
+    const g = new THREE.BufferGeometry(), box = new THREE.Box3(), im = new THREE.InstancedMesh(g, vmat, list.length);
+    for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+    list.forEach((m, i) => { im.setMatrixAt(i, m); box.expandByPoint(v.setFromMatrixPosition(m)); });
+    g.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); g.boundingSphere.radius += (geo.boundingSphere.radius + geo.boundingSphere.center.length()) * Math.max(...list.map(m => m.getMaxScaleOnAxis()));
+    im.castShadow = !!shadow; world.add(im);
+  }
+}
 function roundBox(w, h, d, r) {
   const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r;
   s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
@@ -549,7 +566,7 @@ function ribbon(offA, offB, yA, yB, colorFn, normal, skip) {
 }
 let boxes = [], coins = [], coinM = null, rings = [], flowRoad = null, hops = [], pads = [], seaMesh = null, spinners = [];
 function buildWorld(ci) {
-  world.traverse(o => { if (o.isMesh || o.isPoints) { if (!o.userData.keep) o.geometry.dispose(); if (o.material !== vmat && o.material.dispose) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } } });
+  world.traverse(o => { if (o.isMesh || o.isPoints) { if (o.isInstancedMesh) o.dispose(); if (!o.userData.keep) o.geometry.dispose(); if (o.material !== vmat && o.material.dispose) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } } });
   scene.remove(world); world = new THREE.Group(); scene.add(world);
   hops = []; boxes = []; coins = []; pads = []; spinners = [];
   const co = COURSES[ci]; T = makeTrack(co); T.ci = ci;
@@ -587,7 +604,16 @@ function buildWorld(ci) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
   const checker = canvasTex(64, 64, q => { q.fillStyle = '#fff'; q.fillRect(0, 0, 64, 64); q.fillStyle = '#eceff0'; q.fillRect(0, 0, 32, 32); q.fillRect(32, 32, 32, 32); });
   checker.repeat.set(SIZE / 14, SIZE / 14);
-  add(g, new THREE.MeshLambertMaterial({ vertexColors: true, map: checker }), 1).visible = !co.space;
+  // 25枚に切り分けて、画面に映る所だけ描く(頂点は全部で共有する)
+  if (!co.space) {
+    const gm = new THREE.MeshLambertMaterial({ vertexColors: true, map: checker }), all = g.index.array, step5 = GRID / 5, v = new THREE.Vector3();
+    for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+      const idx = [], box = new THREE.Box3(), part = new THREE.BufferGeometry();
+      for (let y = a * step5; y < (a + 1) * step5; y++) for (let x = b * step5; x < (b + 1) * step5; x++) for (let k = 0; k < 6; k++) { const n = all[(y * GRID + x) * 6 + k]; idx.push(n); box.expandByPoint(v.fromBufferAttribute(pos, n)); }
+      for (const k in g.attributes) part.setAttribute(k, g.attributes[k]);
+      part.setIndex(idx); part.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); add(part, gm, 1);
+    }
+  }
 
   // 道
   const rg = new THREE.BufferGeometry(), RP = [], RN = [], UV = [], I = [];
@@ -666,9 +692,7 @@ function buildWorld(ci) {
   }
   const mm = new THREE.Object3D();
   trees.forEach((parts, k) => {
-    const im = new THREE.InstancedMesh(bake(parts), vmat, Math.max(1, spots[k].length)); im.castShadow = true; im.frustumCulled = false;
-    spots[k].forEach(([x, y, z], i) => { mm.position.set(x, y - .3, z); mm.rotation.y = Math.random() * 7; mm.scale.setScalar(rnd(.8, 1.7)); mm.updateMatrix(); im.setMatrixAt(i, mm.matrix); });
-    world.add(im);
+    scatter(bake(lite(parts)), spots[k].map(([x, y, z]) => { mm.position.set(x, y - .3, z); mm.rotation.y = Math.random() * 7; mm.scale.setScalar(rnd(.8, 1.7)); mm.updateMatrix(); return mm.matrix.clone(); }), true);
   });
   // カーブの矢印看板
   const arrow = canvasTex(256, 128, q => { q.fillStyle = '#ffd21f'; q.fillRect(0, 0, 256, 128); q.fillStyle = '#1d2340'; for (const x of [20, 95, 170]) { q.beginPath(); q.moveTo(x, 18); q.lineTo(x + 28, 18); q.lineTo(x + 66, 64); q.lineTo(x + 28, 110); q.lineTo(x, 110); q.lineTo(x + 38, 64); q.fill(); } });
@@ -707,7 +731,7 @@ function buildWorld(ci) {
   // コイン:2枚ずつ、1周の22か所に散らす。左右の位置も毎回変える。箱・ジャンプ台・谷の近くはさける
   const busy = i => T.zone[i % T.n] === 2 || co.box.some(f => Math.abs(i % T.n - f * T.n) < 7) || (co.hop || []).some(f => i % T.n > f * T.n - 5 && i % T.n < f * T.n + 26) || pads.some(p => p.type !== 'dash' && i % T.n > p.i - 5 && i % T.n < p.i + 26);
   for (let g = 0; g < 22; g++) { let i = Math.round((g + .4) / 22 * T.n), n = 0; while (n++ < 30 && [0, 5].some(d => busy(i + d))) i++; if (n >= 30) continue; const lat = Math.sin(g * 2.4) * (W - 3.5); for (const d of [0, 5]) coins.push({ i: (i + d) % T.n, lat: lat + (d ? (lat > 0 ? -2.5 : 2.5) : 0), wait: 0 }); }
-  coinM = new THREE.InstancedMesh(bake([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[BALL,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [BALL,'#e09a00',x,y,z*.13,.12,.13,.05])])]), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
+  coinM = new THREE.InstancedMesh(bake(lite([[CYL,'#e09a00',0,0,0,.95,.2,.95,PI2], [CYL,'#ffd21f',0,0,0,.76,.26,.76,PI2], ...[1,-1].flatMap(z => [[DOT,'#e09a00',0,-.18,z*.13,.3,.24,.05], ...[[-.4,.1],[-.15,.33],[.15,.33],[.4,.1]].map(([x, y]) => [DOT,'#e09a00',x,y,z*.13,.12,.13,.05])])])), vmat, coins.length); coinM.frustumCulled = false; world.add(coinM);
   rings = [];
   for (const [f, lat] of co.rings || []) { const i = Math.round(f * T.n), o = put(add(new THREE.TorusGeometry(3.3, .38, 8, 28), new THREE.MeshBasicMaterial({ color:'#ffffff' })), i, lat, 2.6); o.rotation.order = 'YXZ'; rings.push(o); pads.push({ i, lat, w: 3.3, type:'ring', n: rings.length }); }
   if (co.hop) { const cap = bake([[CYL,'#f3e6c8',0,-.6,0,1.7,1.6,1.7], [BALL,'#f0383f',0,.1,0,4,1,3.2], ...[[0,0],[2.1,.9],[-2.1,.9],[1.3,-1.6],[-1.3,-1.6],[0,2.1]].map(([x, z]) => [BALL,'#ffffff',x,Math.sqrt(1 - (x / 4) ** 2 - (z / 3.2) ** 2) + .02,z,.7,.2,.6])]);
@@ -729,15 +753,15 @@ function scenery(ci, co, add) {
     const reef = [[[CYL,'#ff6f91',0,1.3,0,.3,2.8,.3],[CYL,'#ff6f91',.7,2,0,.22,1.9,.22,0,0,-.7],[CYL,'#ff6f91',-.7,2.3,.1,.22,1.8,.22,0,0,.7],[BALL,'#ffa3b8',0,2.8,0,.45,.45,.45],[BALL,'#ffa3b8',1.4,2.7,0,.36,.36,.36],[BALL,'#ffa3b8',-1.4,3,.1,.36,.36,.36]], [[CONE,'#1fae7a',0,2.6,0,.5,6,.22,0,0,.12],[CONE,'#27c98c',.8,1.9,.3,.42,4.4,.2,0,0,-.2],[CONE,'#189766',-.8,1.6,-.2,.42,3.6,.2,0,0,.28]], [[BALL,'#a56bff',0,.6,0,1.7,1.1,1.5],[BALL,'#ffb52e',1.8,.3,.6,1,.8,1],[BALL,'#c29bff',.3,1.5,.3,.7,.5,.7]]];
     reef.forEach((p, q) => {
       const spots = []; for (let n = 0; n < 5000 && spots.length < 70; n++) { const x = rnd(-270, 270), z = rnd(-270, 270), d = gridAt(T.D, x, z), y = gridAt(T.H, x, z); if (d > LIM + 3 && d < 62 && y < -5) spots.push([x, y, z]); }
-      const im = new THREE.InstancedMesh(bake(p), vmat, Math.max(1, spots.length)), o = new THREE.Object3D(); im.frustumCulled = false;
-      spots.forEach(([x, y, z], i) => { o.position.set(x, y - .2, z); o.rotation.y = Math.random() * 7; o.scale.setScalar(rnd(1, 2.4)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); world.add(im);
+      const o = new THREE.Object3D();
+      scatter(bake(lite(p)), spots.map(([x, y, z]) => { o.position.set(x, y - .2, z); o.rotation.y = Math.random() * 7; o.scale.setScalar(rnd(1, 2.4)); o.updateMatrix(); return o.matrix.clone(); }));
     });
     // 魚の群れ
     const wetI = T.wet.map((v, i) => v || (T.zone[i] === 6 && T.p[i].y < -9) ? i : -1).filter(i => i >= 0);
     for (let n = 0; n < 9; n++) {
       const c = ['#ffb52e','#ff5a7a','#4fd2ff'][n % 3], one = [], g = new THREE.Group();
       for (let q = 0; q < 7; q++) { const x = rnd(-3, 3), y = rnd(-1.5, 1.5), z = q * 1.5 - 5; one.push([BALL,c,x,y,z,.28,.5,.8],[CONE,c,x,y,z-1,.12,.8,.5,PI2],[BALL,'#ffffff',x+.2,y+.12,z+.5,.12,.12,.12],[BALL,'#ffffff',x-.2,y+.12,z+.5,.12,.12,.12]); }
-      g.add(new THREE.Mesh(bake(one), vmat)); world.add(g); fishes.push({ g, i: wetI[Math.floor((n + .5) / 9 * wetI.length)], a: n * 1.7, r: (ci === 4 ? 19 : 13) + n % 3 * 4 });
+      g.add(new THREE.Mesh(bake(lite(one)), vmat)); world.add(g); fishes.push({ g, i: wetI[Math.floor((n + .5) / 9 * wetI.length)], a: n * 1.7, r: (ci === 4 ? 19 : 13) + n % 3 * 4 });
     }
   }
   if (ci === 1) {   // まんなかの大きな火山
@@ -912,7 +936,8 @@ let under = null, fogBase = null;
 function moveScenery(dt) {
   const wet = camera.position.y < -.1 && !!T.co.dive;
   if (under !== wet || fogBase !== T) {   // 海に入ったら、霧の色を青くして音もこもらせる
-    under = wet; fogBase = T; scene.fog.color.set(wet ? '#0d6fae' : T.co.fog); const far = T.co.fogR || [130, 620]; scene.fog.near = wet ? 10 : far[0]; scene.fog.far = wet ? 170 : far[1]; scene.background = wet ? col('#0d6fae') : null; T.sky.visible = !wet;
+    under = wet; fogBase = T; scene.fog.color.set(wet ? '#0d6fae' : T.co.fog); const far = T.co.fogR || [130, 620]; scene.fog.near = wet ? 10 : far[0]; scene.fog.far = wet ? 170 : far[1]; scene.background = wet ? col('#0d6fae') : null; T.sky.visible = !wet; camera.far = wet ? 200 : 1500; camera.updateProjectionMatrix();   // 海の中では、霧で見えない遠くを描かない
+   
     hemi.intensity = wet ? .85 : T.co.hemi[2]; if (muffle) muffle.frequency.setTargetAtTime(wet ? 750 : 20000, AC.currentTime, .1);
     dust.material.color.set(wet ? '#d8f6ff' : T.ci === 1 ? '#ffa02e' : T.co.ruins ? '#e9ff8a' : '#ffffff'); dust.visible = wet || T.ci === 1 || T.ci === 2 || !!T.co.ruins || !!T.co.space;
   }
@@ -1184,7 +1209,7 @@ function music() {   // 少し先の音を予約し続けて曲にする
 }
 
 /* ===== 8. ゲームの状態と入力 ===== */
-const isTouch = matchMedia('(pointer:coarse)').matches;
+
 document.body.classList.toggle('tc', isTouch);
 const G = { mode:'menu', paused:false, time:0, t:0, gp:false, pts:null };   // mode: menu → count → race → end
 const sel = { ch: 0, co: 0, lv: 0, cpu: 2, ...load('sel', {}) };
@@ -1678,7 +1703,10 @@ const cObj = new THREE.Object3D();
 function draw(dt) {
   clock += dt;
   karts.forEach(k => poseKart(k, dt)); stepParts(dt); moveCamera(dt);
-  coins.forEach((c, i) => { cObj.position.copy(at(c.i, c.lat, 1.35 + bankAt(c.i, c.lat))); cObj.rotation.y = clock * 3 + i * .3; cObj.scale.setScalar(c.wait > 0 ? 0 : 1); cObj.updateMatrix(); coinM.setMatrixAt(i, cObj.matrix); }); coinM.instanceMatrix.needsUpdate = true;
+  let shown = 0; coins.forEach((c, i) => {   // 近くにあるコインだけ描く
+    if (c.wait > 0) return; if (!c.p) c.p = at(c.i, c.lat, 1.35 + bankAt(c.i, c.lat)); if (Math.hypot(c.p.x - camera.position.x, c.p.z - camera.position.z) > 170) return;
+    cObj.position.copy(c.p); cObj.rotation.y = clock * 3 + i * .3; cObj.updateMatrix(); coinM.setMatrixAt(shown++, cObj.matrix);
+  }); coinM.count = shown; coinM.instanceMatrix.needsUpdate = true;
   boxes.forEach((b, i) => { b.o.rotation.y = clock * 1.8 + i; b.o.position.y = b.y + Math.sin(clock * 2.5 + i) * .2; });
   spinners.forEach((b, i) => { b.position.y = b.userData.y + Math.sin(clock * .5 + i) * 2.5; });
   seaMesh.material.map.offset.set(clock * .02, clock * .03); T.sky.position.copy(camera.position);
@@ -1703,18 +1731,30 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
-let lastT = 0, acc = 0, slowN = 0, frames = 0, quality = 2;
+let lastT = 0, acc = 0, quality = 0;
 // 前回から進んだ時間の分だけゲームを進める。対戦中は、止まっていた分もまとめて進めて全員の時計をそろえる
 function tick(t) {
   const real = Math.max(0, (t - lastT) / 1000); lastT = t; if (G.paused) return real;
   acc += Math.min(real, NET.roster ? 20 : .1); while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; }
   return real;
 }
+// 動きが重い端末では、画質を少しずつ下げる。最後まで下げても速くならなければ、
+// 原因は画質ではない(省電力モードで1秒30回までに制限されているなど)ので、元の画質にもどす
+const QUALITY = [pixelRatio, Math.min(pixelRatio, 1.3), Math.min(pixelRatio, 1)];
+let qSum = 0, qN = 0, qFirst = 0, qLock = false;
+function setQuality(q) { quality = q; pixelRatio = QUALITY[Math.min(q, 2)]; sun.castShadow = q < 3; resize(); }
+function autoQuality(real) {
+  if (qLock || G.mode !== 'race' || G.paused || real > .3) return;
+  qSum += real; if (++qN < 120) return;
+  const avg = qSum / qN; qSum = qN = 0;
+  if (avg < .021) return;
+  if (!qFirst) qFirst = avg;
+  if (quality < 3) setQuality(quality + 1); else { qLock = true; if (avg > qFirst * .85) setQuality(0); }
+}
 function loop(now) {
   requestAnimationFrame(loop); if (window.__stop) return;
   const real = tick(performance.now()), dt = clamp(real, 0, .1);
-  // 動きが重い端末では、画質を自動で下げる
-  if (real < .5 && ++frames > 60) { slowN += real > .026 ? 1 : 0; if (frames > 180) { if (slowN > 70 && quality > 0) { quality--; if (quality === 1) pixelRatio = Math.min(1, pixelRatio); else sun.castShadow = false; resize(); } frames = 0; slowN = 0; } }
+  autoQuality(real);
   netTick();
   music(); if (G.mode === 'end' && G.t > 4) showResult();
   draw(G.paused ? 0 : dt);
@@ -1919,7 +1959,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '15';
+const VERSION = '16';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
