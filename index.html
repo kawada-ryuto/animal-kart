@@ -96,8 +96,28 @@ button:disabled{opacity:.55;cursor:default}
 .code{text-align:center}.code b{display:block;font-weight:400;font-size:46px;line-height:1.1;letter-spacing:.08em;-webkit-user-select:text;user-select:text}
 #oList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #oList li{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:3px 8px;font-size:14px}#oList li.me{background:var(--red);color:#fff}#oList img{width:30px;height:30px}#oList small{margin-left:auto}
-#oChars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}#oChars .pick{padding:2px;border-radius:9px}
+#oChars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#oChars .pick{padding:2px;border-radius:9px}
 #oNote:empty,#oWait:empty{display:none}#oBack{width:100%;margin-bottom:5px!important}
+/* ガチャとカスタム */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#bank{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}#bank .go{font-size:15px;padding:10px 14px;flex:none}
+#purse{font-size:17px;white-space:nowrap}#purse small{font-size:12px;margin-left:6px}
+#groups button{border:0;border-radius:12px;background:rgba(29,35,64,.14);min-height:44px;font-size:13px;padding:2px}#groups .on{background:var(--ink);color:#fff}
+#parts{margin-top:8px}#parts .pick{font-size:10.5px;padding:4px 1px;line-height:1.2;letter-spacing:-.05em}#parts img,.sw{display:block;width:34px;height:34px;margin:0 auto 2px;border-radius:9px;max-width:none}.sw.no{border:3px dashed #b9bdd0}
+.lock img{filter:grayscale(1);opacity:.35}#parts .lock img,.lock .sw{filter:none;opacity:.45}#bGacha:disabled{opacity:1;background:#fff;color:#5b6178;box-shadow:0 5px 0 #b9bdd0}.lock{color:#5b6178}
+#partNote{margin:0;font-size:12px;line-height:1.35;min-height:2.7em}
+#rCoin{margin:0 0 8px;text-align:center;font-size:15px}
+#gacha{z-index:5}#gText{margin:0 0 12px;text-align:center;line-height:1.4}#capsule{position:relative;height:150px;margin-bottom:8px}
+#ball{position:absolute;left:50%;top:15px;width:120px;height:120px;margin-left:-60px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 32% 24%,#fff 0 9%,transparent 10%),linear-gradient(rgba(190,235,255,.75) 50%,var(--cap) 50%);box-shadow:0 6px 0 rgba(29,35,64,.2);overflow:hidden}
+#ball::after{content:"★";position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:34px;line-height:1.2;color:#fff}
+#prize{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;visibility:hidden}#prize img,#prize .sw{width:140px;height:140px;border-radius:26px;border:5px solid var(--cap);margin:0}
+#gacha.roll #ball{animation:roll .35s ease-in-out infinite alternate}#gacha.roll .btns{visibility:hidden}#gacha.open #ball{visibility:hidden}#gacha.open #prize{visibility:visible;animation:pop .35s ease-out}
+@keyframes roll{from{transform:translateX(-16px) rotate(-22deg)}to{transform:translateX(16px) rotate(22deg)}}@keyframes pop{from{transform:scale(.3)}70%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#gacha.roll #ball,#gacha.open #prize{animation:none}}
+body.ls #chars{grid-template-columns:repeat(6,minmax(0,1fr))}body.ls #chars .pick{font-size:10.5px;letter-spacing:-.06em;white-space:nowrap}
+body.ls #bank{margin-bottom:5px}body.ls #bank .go{padding:7px 12px;font-size:13px}body.ls #purse{font-size:14px}
+body.ls #parts{margin-top:5px;gap:4px}body.ls #parts .pick{padding:2px 1px;font-size:10px}body.ls #parts img,body.ls #parts .sw{width:24px;height:24px;margin-bottom:0}body.ls #partNote{font-size:10.5px}body.ls #groups button{min-height:38px}
+body.ls.tabs #menu section[data-tab="3"] h2{display:none}body.ls #gacha .btns{grid-template-columns:repeat(3,minmax(0,1fr))}body.ls #gacha .go{font-size:14px;padding:12px 4px}
 /* 変更: 音量メニューと操作説明 */
 #sound,#how{z-index:5}
 #sound label{display:flex;justify-content:space-between}#sound b{font-weight:400}
@@ -130,7 +150,7 @@ body.ls #online>div{width:min(700px,100%)}body.ls #oLobby:not([hidden]){display:
 #start .go{word-break:keep-all}
 body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls #pause .go{font-size:16px;padding:12px 6px}
 #how .btns{display:flex;gap:10px}#how .btns .go{flex:2}#how .btns #bHowBack{flex:1;padding-inline:8px;white-space:nowrap}
-@media (max-height:350px){body.ls #tabs button{min-height:40px;padding:3px}body.ls #menu{gap:6px;padding-top:7px}body.ls #courses{gap:6px}body.ls #courses .pick{min-height:48px;padding-block:3px}body.ls #chars img{height:calc(12.5*var(--vh,1vh));width:auto}}
+@media (max-height:350px){body.ls #tabs button{min-height:40px;padding:3px}body.ls #menu{gap:6px;padding-top:7px}body.ls #courses{gap:6px}body.ls #courses .pick{min-height:48px;padding-block:3px}body.ls #chars img{height:calc(12.5*var(--vh,1vh));width:auto}body.ls #parts img,body.ls #parts .sw{width:20px;height:20px}body.ls #groups button{min-height:34px}body.ls #bank{margin-bottom:3px}}
 /* 下に続きがあるときの目印 */
 .more{position:sticky;bottom:0;height:0;z-index:2;pointer-events:none;text-align:center}
 .more span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;background:var(--ink);color:#fff;border-radius:99px;padding:5px 16px;font-size:13px;line-height:1.4;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -144,11 +164,14 @@ body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls
 
 <h1 id="title">アニマル<br>カートGP</h1>
 <div id="menu">
-  <div id="tabs" class="three" role="tablist"></div>
+  <div id="tabs" class="four" role="tablist"></div>
   <section data-tab="0"><h2>ドライバー</h2><div id="chars"></div><p id="about"></p></section>
   <section data-tab="1"><h2>コース</h2><div id="courses" class="two"></div></section>
   <section data-tab="2"><h2>スピード</h2><div id="levels" class="three"></div></section>
   <section data-tab="2"><h2>CPU(ライバル)の強さ</h2><div id="cpus" class="five"></div></section>
+  <section data-tab="3"><h2>ガチャ・カスタム</h2>
+    <div id="bank"><div><span id="purse"></span><p id="partNote"></p></div><button class="go" id="bGacha"></button></div>
+    <div id="groups" class="three" role="tablist"></div><div id="parts" class="five"></div></section>
   <div id="start"><button class="go" id="bGP">グランプリ</button>
   <button class="go sub" id="bOne">このコース<wbr>だけ走る</button><button class="go net" id="bOnline">みんなで対戦</button></div>
 </div>
@@ -172,8 +195,12 @@ body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls
 <div id="tools"><button id="bBack" hidden>◀ 戻る</button><button id="bHow">操作説明</button><button id="bSound">音量</button><button id="bPause" hidden>一時停止</button></div>
 <div id="pause" class="panel" hidden><div><h2 id="pTitle">一時停止中</h2><div class="btns">
   <button class="go" id="bResume">つづける</button><button class="go sub" id="bQuit">メニューへ戻る</button><button class="go sub" id="bRetry">最初からやり直す</button><button class="go sub" id="bVol2">音量</button><button class="go sub" id="bHow2">操作説明</button></div></div></div>
-<div id="result" class="panel" hidden><div><h2 id="rTitle"></h2><ol id="list"></ol><div class="btns">
+<div id="result" class="panel" hidden><div><h2 id="rTitle"></h2><p id="rCoin"></p><ol id="list"></ol><div class="btns">
   <button class="go" id="bNext"></button><button class="go sub" id="bMenu">メニューへ戻る</button></div></div></div>
+
+<div id="gacha" class="panel" hidden><div><h2 id="gTitle"></h2>
+  <div id="capsule"><div id="ball"></div><div id="prize"></div></div><p id="gText" aria-live="polite"></p>
+  <div class="btns"><button class="go" id="gUse"></button><button class="go sub" id="gMore"></button><button class="go sub" id="gEnd">とじる</button></div></div></div>
 
 <div id="online" class="panel" hidden><div><h2>みんなで対戦</h2>
   <div id="oClaude" hidden><p>このページはClaudeの中で開いているため、対戦の通信が使えません。対戦は公開ページで遊べます。</p><p><a id="oLink" target="_blank" rel="noopener" hidden>対戦できるページを開く</a></p></div>
@@ -205,6 +232,8 @@ body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls
   </ol>
   <h3>後ろをガードする</h3>
   <p>ネバネバかボールを持っているとき、アイテムのボタンを押し続けると、カートの後ろに構えます。後ろから来たボールを1回防ぎ、さわった相手はスピンします。はなすと使います。トップハンターは防げません。</p>
+  <h3>ガチャとカスタム</h3>
+  <p>レースで取ったコインは、ガチャ用にもたまります(スピンしても減りません)。ゴールすると、順位に合わせてさらにもらえます。メニューの「ガチャ」で、新しいドライバーやカートのパーツと交換できます。パーツで速さは変わりません。</p>
   <h3>コツ</h3>
   <ul><li id="dash1"></li><li>コインは10枚まで持てる。持っているほど少し速くなり、スピンや落下で2枚なくす</li><li>プレゼント箱を取るとアイテムがもらえる。順位が低いほど、強いアイテムが出やすい</li><li>芝生や砂に出ると遅くなり、ドリフトもできない</li><li>フェンスのない橋から落ちると、道にもどるまで時間がかかる</li><li>滝のスライダーと土管の中では、前へ押し流されて速くなる</li><li>鉱山のトロッコは自動で走る。左右で線路を乗りかえ、赤い線路の先の切れ目をよけよう</li><li>敵、火柱、ゆれる玉に当たるとスピン。よけるか、バリアやジャンプでかわそう</li></ul>
   <h3>アイテム(下ほど、順位が低いときに出やすい)</h3><dl id="items"></dl>
@@ -247,7 +276,23 @@ const CHARS = [
   { name:'コンキ',   animal:'きつね',   ear:'fox',    fur:'#f2762e', face:'#ffffff', kart:'#6a3fc4', sp:1.015, ac:.95, tn:1.00, about:'少し速めの上級者向け' },
   { name:'アマガ',   animal:'かえる',   ear:'frog',   fur:'#62c93c', face:'#e6f7b8', kart:'#ffc814', sp:.97, ac:1.15, tn:1.12, about:'小回り重視で初心者向け' },
   { name:'トンスケ', animal:'ぶた',     ear:'pig',    fur:'#ffa9b8', face:'#ff8ba0', kart:'#ff7a1c', sp:1.02, ac:.90, tn:.97, about:'どっしり走るパワー型' },
-  { name:'パンロー', animal:'パンダ',   ear:'panda',  fur:'#ffffff', face:'#ffffff', kart:'#22c3a6', sp:1.01, ac:.98, tn:.98, about:'安定した走りの優等生' }
+  { name:'パンロー', animal:'パンダ',   ear:'panda',  fur:'#ffffff', face:'#ffffff', kart:'#22c3a6', sp:1.01, ac:.98, tn:.98, about:'安定した走りの優等生' },
+  // ここから下はガチャで仲間になる(速さは上の8人と同じくらいにして、対戦を公平にする)
+  { name:'ユカリン', animal:'コアラ',   ear:'koala',  fur:'#9fa9bd', face:'#e9edf6', kart:'#8fd14f', sp:.975, ac:1.20, tn:1.08, about:'ねむそうでも出足は速い', rare:0 },
+  { name:'レオナル', animal:'ライオン', ear:'lion',   fur:'#f6b73c', face:'#fff0cf', kart:'#b3261e', sp:1.025, ac:.86, tn:.95, about:'たてがみが自慢の重量級', rare:1 },
+  { name:'フカマル', animal:'サメ',     ear:'shark',  fur:'#4b84b8', face:'#f4f9ff', kart:'#123a63', sp:1.01, ac:.97, tn:1.00, about:'直線もカーブもそつなく走る', rare:1 },
+  { name:'リュウガ', animal:'ドラゴン', ear:'dragon', fur:'#2fae7d', face:'#ffe9a8', kart:'#7a2fd0', sp:1.015, ac:.93, tn:1.02, about:'角と小さなつばさを持つ', rare:2 }
+];
+const FREE_CHARS = 8;   // 最初から使える人数。CPUもこの8人から選ぶ
+// ガチャ。rare: 0=ノーマル 1=レア 2=スーパーレア
+const GACHA_COST = 30, RARE = ['ノーマル', 'レア', 'スーパーレア'], RARE_W = [60, 30, 10];
+const RANK_COIN = [20, 16, 13, 11, 9, 8, 7, 6], SOLO_COIN = 5;   // ゴールしたときにもらえるコイン
+// カートのカスタムパーツ。各グループの先頭は最初から持っている
+const PARTS = [
+  { name:'カートの色', list:[{ name:'いつもの色' }, { name:'そらいろ', c:'#5cc4ff', rare:0 }, { name:'ミント', c:'#7fe3bd', rare:0 }, { name:'ももいろ', c:'#ff9ecb', rare:0 }, { name:'こげちゃ', c:'#6b4127', rare:0 }, { name:'まっくろ', c:'#2b2f45', rare:0 },
+    { name:'しましまハチ', c:['#ffce1f', '#2b2f45'], rare:1 }, { name:'ソーダ', c:['#3fd07a', '#fff6df', '#ff5f6d'], rare:1 }, { name:'にじいろ', c:['#f0383f', '#ffb01f', '#35b94a', '#1677d8', '#a04fe0'], rare:2 }, { name:'ゴールド', c:['#ffc21a', '#ffe27a'], rare:2 }] },
+  { name:'タイヤ', list:[{ name:'ふつうのタイヤ' }, { name:'赤いホイール', rare:0 }, { name:'すいか', rare:0 }, { name:'ドーナツ', rare:1 }, { name:'スター', rare:1 }, { name:'金のホイール', rare:2 }] },
+  { name:'かざり', list:[{ name:'なし' }, { name:'はた', rare:0 }, { name:'リボン', rare:0 }, { name:'お花', rare:0 }, { name:'ふうせん', rare:0 }, { name:'天使の輪', rare:1 }, { name:'四連マフラー', rare:1 }, { name:'こうもりの羽', rare:1 }, { name:'にじのアーチ', rare:2 }, { name:'王かん', rare:2 }] }
 ];
 // CPUの強さ。ai=最高速の倍率 wait=前に出すぎたときの手加減 chase=おくれたときの追い上げ look=よける相手を見つける距離 trap=ネバネバをよけるか start=スタートダッシュの成功率 guard=後ろに構えて防御するか
 const CPU = [
@@ -421,16 +466,28 @@ function roundBox(w, h, d, r) {
 const glueGeo = bake([[BALL,'#a04be0',0,.1,0,1.7,.32,1.5],[BALL,'#a04be0',1.2,.08,.6,.8,.24,.7],[BALL,'#b768f0',-.3,.4,0,.8,.5,.7],[BALL,'#e2bdff',-.45,.72,.25,.2,.16,.2]]);
 const ballGeo = bake([[BALL,'#ff5aa5',0,0,0,1.1,1.1,1.1],[BALL,'#ffffff',.4,.35,.85,.34,.34,.22],[BALL,'#ffffff',-.4,.35,.85,.34,.34,.22],[BALL,'#1d2340',.38,.35,1.02,.16,.18,.1],[BALL,'#1d2340',-.38,.35,1.02,.16,.18,.1]]);
 const cartGeo = bake([[BOX,'#8a5f3c',1.45,.75,0,.22,1.25,4.3], [BOX,'#8a5f3c',-1.45,.75,0,.22,1.25,4.3], [BOX,'#7a5232',0,.75,2.1,2.9,1.25,.22], [BOX,'#7a5232',0,.75,-2.1,2.9,1.25,.22], [BOX,'#5b5f75',1.48,1.4,0,.35,.2,4.6], [BOX,'#5b5f75',-1.48,1.4,0,.35,.2,4.6], [BOX,'#5b5f75',0,1.4,2.15,3.2,.2,.35], [BOX,'#5b5f75',0,1.4,-2.15,3.2,.2,.35], [BOX,'#5b4028',0,.16,0,2.9,.2,4.3], ...[[1.25,1.3],[-1.25,1.3],[1.25,-1.3],[-1.25,-1.3]].map(([x, z]) => [CYL,'#23263a',x,.18,z,.45,.25,.45,0,0,Math.PI / 2])]);
-const wheelGeo = bake([[CYL, '#23263a', 0,0,0, .5,.42,.5, 0,0,Math.PI/2], [CYL, '#ffffff', 0,0,0, .27,.45,.27, 0,0,Math.PI/2], [BOX, '#8d93ab', 0,0,0, .47,.4,.1]]);
+const tire = (out, hub, more) => bake([[CYL, out, 0,0,0, .5,.42,.5, 0,0,Math.PI/2], [CYL, hub, 0,0,0, .27,.45,.27, 0,0,Math.PI/2], ...more]);
+const turn = (n, fn) => Array.from({ length: n }, (_, i) => fn(i * Math.PI * 2 / n, i));
+const STAR = (() => { const q = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, d = i % 2 ? .17 : .4; q.lineTo(Math.sin(a) * d, Math.cos(a) * d); } return new THREE.ExtrudeGeometry(q, { depth: .48, bevelEnabled: false }); })();
+const wheelGeos = [
+  tire('#23263a', '#ffffff', [[BOX, '#8d93ab', 0,0,0, .47,.4,.1]]),
+  tire('#23263a', '#f0383f', [[BOX, '#ffffff', 0,0,0, .47,.4,.08], [BOX, '#ffffff', 0,0,0, .47,.08,.4]]),
+  bake([[CYL, '#1f8a3c', 0,0,0, .5,.4,.5, 0,0,Math.PI/2], [CYL, '#eaffd6', 0,0,0, .43,.43,.43, 0,0,Math.PI/2], [CYL, '#ff4d5a', 0,0,0, .38,.46,.38, 0,0,Math.PI/2], ...turn(6, a => [BOX, '#23263a', 0,Math.cos(a)*.24,Math.sin(a)*.24, .48,.07,.05, a])]),
+  bake([[CYL, '#e0a35c', 0,0,0, .5,.3,.5, 0,0,Math.PI/2], [CYL, '#ff8fc0', 0,0,0, .44,.43,.44, 0,0,Math.PI/2], [CYL, '#6b4127', 0,0,0, .17,.45,.17, 0,0,Math.PI/2], ...turn(8, (a, i) => [BOX, ['#fff', '#ffe14a', '#5cc4ff'][i % 3], 0,Math.cos(a)*.31,Math.sin(a)*.31, .46,.1,.04, a + i])]),
+  tire('#3a2f7a', '#3a2f7a', [[STAR, '#ffe14a', -.24,0,0, 1,1,1, 0,Math.PI/2]]),
+  tire('#23263a', '#ffc21a', [[CYL, '#fff0b0', 0,0,0, .12,.48,.12, 0,0,Math.PI/2], ...turn(6, a => [BOX, '#a86f00', 0,Math.cos(a)*.18,Math.sin(a)*.18, .46,.13,.05, a])])
+];
+// 羽。付け根(x,y,z)から、長さ len の三角を左右に3枚ずつ広げる
+const fan = (x, y, z, len, w, color) => [1, -1].flatMap(s => [.75, 1.2, 1.65].map((a, i) => { const l = len * [1, .95, .7][i]; return [CONE, color, s*(x + Math.sin(a)*l/2), y + Math.cos(a)*l/2, z - i*.03, w,l,.06, 0,0,-s*a]; }));
 function kartGeo(c) {
-  const f = c.fur, k = c.kart, D = '#23263a', w = '#ffffff', PI = Math.PI;
+  const f = c.fur, P = [].concat(c.kart), k = P[0], k2 = P[1] || k, k3 = P[2] || k, k4 = P[3] || k2, k5 = P[4] || k3, D = '#23263a', w = '#ffffff', PI = Math.PI;
   const p = [
     [roundBox(1.35, .42, 3.0, .18), k, 0,.5,0],              // 車体
     [roundBox(1.0, .34, 1.1, .16), w, 0,.66,1.05, 1,1,1, .16],// 鼻先
-    [roundBox(.42, .4, 1.3, .16), k, .82,.55,-.1], [roundBox(.42, .4, 1.3, .16), k, -.82,.55,-.1],
-    [roundBox(1.9, .22, .4, .1), k, 0,.42,1.65],             // 前バンパー
+    [roundBox(.42, .4, 1.3, .16), k2, .82,.55,-.1], [roundBox(.42, .4, 1.3, .16), k2, -.82,.55,-.1],
+    [roundBox(1.9, .22, .4, .1), k4, 0,.42,1.65],             // 前バンパー
     [roundBox(1.1, .95, .3, .13), D, 0,1.1,-.82, 1,1,1, -.15],// シート
-    [roundBox(2.0, .14, .5, .06), k, 0,1.42,-1.5], [BOX, D, .6,1.1,-1.42, .1,.6,.2], [BOX, D, -.6,1.1,-1.42, .1,.6,.2],
+    [roundBox(2.0, .14, .5, .06), k3, 0,1.42,-1.5], [BOX, D, .6,1.1,-1.42, .1,.6,.2], [BOX, D, -.6,1.1,-1.42, .1,.6,.2],
     [CYL, '#b9bfd4', .36,.75,-1.55, .15,.6,.15, PI/2], [CYL, '#b9bfd4', -.36,.75,-1.55, .15,.6,.15, PI/2],
     [RING, D, 0,1.18,.55, .3,.3,.3, -.6],                    // ハンドル
     [BALL, f, 0,1.15,-.25, .5,.55,.42], [BALL, c.face, 0,1.12,-.05, .36,.42,.3],
@@ -448,28 +505,48 @@ function kartGeo(c) {
   if (c.ear === 'pig')   { both(s => p.push([CONE, c.face, s*.45,2.62,-.1, .22,.36,.12, .5,0,-s*.5], [BALL, D, s*.09,1.95,.66, .04,.07,.04])); eyes(); p.push([CYL, c.face, 0,1.95,.52, .25,.26,.2, PI/2]); }
   if (c.ear === 'frog')  { both(s => p.push([BALL, f, s*.36,2.62,.05, .28,.28,.26], [BALL, w, s*.36,2.66,.2, .2,.2,.16], [BALL, D, s*.35,2.66,.31, .1,.13,.08])); p.push([BALL, c.face, 0,1.85,.18, .58,.3,.38], [BOX, D, 0,1.93,.55, .5,.04,.06]); }
   if (c.ear === 'beak')  { eyes(2.14, .24, .44); both(s => p.push([BALL, w, s*.2,2.02,.2, .32,.42,.35])); p.push([CONE, '#ffb01f', 0,1.92,.66, .2,.42,.13, PI/2], [CONE, f, 0,2.8,-.25, .1,.3,.1, -.4]); }
+  if (c.ear === 'koala') { both(s => p.push([BALL, f, s*.74,2.42,-.2, .36,.36,.17], [BALL, '#ffc4d4', s*.74,2.4,-.08, .22,.22,.1])); eyes(2.16, .3, .44); p.push([BALL, c.face, 0,1.82,.36, .36,.24,.24], [BALL, D, 0,2.02,.52, .15,.24,.13]); }
+  if (c.ear === 'lion')  { p.push(...turn(11, a => [BALL, '#a8551c', Math.sin(a)*.72,2.08+Math.cos(a)*.7,-.3, .3,.3,.26])); both(s => p.push([BALL, f, s*.46,2.66,-.08, .18,.18,.12])); eyes(); muzzle(c.face, '#7a2f1a'); p.push([BALL, '#a8551c', 0,1.35,-1.2, .2,.2,.2]); }
+  if (c.ear === 'shark') { p.push([CONE, f, 0,2.85,-.35, .1,.62,.42, -.35], [BALL, c.face, 0,1.8,.14, .6,.36,.46], [CONE, f, 0,2.08,.5, .4,.5,.26, Math.PI/2], [BOX, D, 0,1.77,.58, .44,.05,.06], [CONE, f, 0,1.3,-1.2, .09,.7,.3, -.7]); both(s => p.push([CONE, w, s*.12,1.7,.58, .06,.12,.05, Math.PI])); eyes(2.16, .38, .36); }
+  if (c.ear === 'dragon'){ both(s => p.push([CONE, '#ffe9a8', s*.34,2.82,-.3, .12,.55,.12, -.4,0,-s*.3], [BALL, D, s*.1,1.98,.7, .04,.05,.04])); eyes(); p.push(...fan(.3, 1.6, -1.05, 1.0, .24, '#ff9d3c'), [BALL, f, 0,1.92,.42, .36,.24,.3], [BALL, c.face, 0,1.8,.42, .32,.16,.27], ...[2.72, 2.5, 2.2].map((y, i) => [CONE, '#ff9d3c', 0,y,-.42-i*.2, .1,.3,.16, -.4-i*.5])); }
   return bake(p);
 }
-const kartGeos = CHARS.map(kartGeo);
-const wingGeos = CHARS.map(c => {
+// 色を変えたカートは、はじめて使うときに作ってとっておく
+const memo = make => { const m = {}; return (ci, paint = 0) => m[ci + '-' + paint] ??= make({ ...CHARS[ci], kart: PARTS[0].list[paint].c || CHARS[ci].kart }); };
+const bodyOf = memo(kartGeo);
+// かざり。頭の上か、うしろのつばさのまわりに付ける
+const ARCH = new THREE.TorusGeometry(1, .07, 6, 18, Math.PI), heart = (x, y, z, c) => [[BALL, c, x,y,z, .3,.36,.3], [CYL, '#ffffff', x*.5,y-.85,z, .015,1.1,.015, 0,0,-x*.5]];
+const decoGeos = [null,
+  bake([[CYL, '#ffffff', .85,2.1,-1.5, .04,1.9,.04], [BALL, '#ffc21a', .85,3.1,-1.5, .09,.09,.09], [BOX, '#f0383f', .85,2.8,-1.95, .05,.5,.85], [BOX, '#ffffff', .85,2.8,-1.95, .07,.16,.85]]),
+  bake([[BALL, '#ff5f9e', .3,1.0,1.1, .3,.22,.14, 0,0,.45], [BALL, '#ff5f9e', -.3,1.0,1.1, .3,.22,.14, 0,0,-.45], [BALL, '#d92f76', 0,.98,1.14, .13,.13,.13]]),
+  bake([[.3, .95, '#ff7fb0'], [-.3, 1.15, '#ffffff'], [.05, 1.42, '#8fd4ff']].flatMap(([x, z, c]) => [...turn(5, a => [BALL, c, x+Math.sin(a)*.15,.9,z+Math.cos(a)*.15, .11,.06,.11]), [BALL, '#ffc21a', x,.94,z, .09,.07,.09]])),
+  bake([...heart(-.55, 3.1, -1.6, '#f0383f'), ...heart(.55, 3.15, -1.6, '#1677d8'), ...heart(0, 3.5, -1.7, '#ffd21f')]),
+  bake([[RING, '#ffe27a', 0,3.1,-.18, .48,.48,.4, Math.PI/2]]),
+  bake([.3, .62].flatMap(x => [x, -x]).flatMap(x => [[CYL, '#ffc21a', x,1.05,-1.75, .13,.9,.13, -.9], [CYL, '#23263a', x,1.34,-2.12, .1,.03,.1, -.9]])),
+  bake([...fan(.35, 1.95, -1.15, 1.7, .36, '#6a3fc4'), [BALL, '#4b2a86', 0,1.95,-1.15, .42,.2,.12]]),
+  bake(['#f0383f', '#ffb01f', '#35b94a', '#1677d8', '#a04fe0'].map((c, i) => [ARCH, c, 0,1.45,-1.55, 1.5-i*.13,1.5-i*.13,1])),
+  bake([[CYL, '#ffc21a', 0,2.86,-.18, .36,.2,.36], ...turn(6, a => [CONE, '#ffc21a', Math.sin(a)*.3,3.08,-.18+Math.cos(a)*.3, .1,.32,.1]), ...turn(6, a => [BALL, ['#f0383f', '#1677d8'][Math.round(a*3/Math.PI)%2], Math.sin(a)*.36,2.86,-.18+Math.cos(a)*.36, .06,.06,.06])])
+];
+const wingOf = memo(c0 => { const c = { kart: [].concat(c0.kart)[0] };
   const P = [], N = [], C = [], tri = (a, b, d, color) => { const k = col(color); for (const t of [[a, b, d], [a, d, b]]) for (const v of t) { P.push(...v); N.push(0, .9, -.4); C.push(k.r, k.g, k.b); } };
   const nose = [0, 4.5, 2.3], tail = [0, 4.7, -1.5];
   for (const s of [1, -1]) { tri(nose, [s*2.1, 4.1, .2], tail, c.kart); tri([s*2.1, 4.1, .2], [s*4.3, 3.6, -1.9], tail, '#ffffff'); tri([.05*s, 4.5, 1], [.05*s, 1.6, .2], [.16*s, 4.5, 1], '#23263a'); }
   return rawGeo(P, N, C);
 });
-function makeKart(ci) {
+function makeKart(ci, [paint, wheel, deco] = [0, 0, 0]) {
   const root = new THREE.Group(), tilt = new THREE.Group();
   root.add(tilt); root.rotation.order = 'YXZ'; tilt.rotation.order = 'YXZ';
-  const body = new THREE.Mesh(kartGeos[ci], vmat);
+  const body = new THREE.Mesh(bodyOf(ci, paint), vmat);
   body.castShadow = true; tilt.add(body);
+  if (deco) { const d = new THREE.Mesh(decoGeos[deco], vmat); d.castShadow = true; tilt.add(d); }
   const wheels = [[.95,1.02],[-.95,1.02],[1,-1.05],[-1,-1.05]].map(([x, z]) => {
-    const w = new THREE.Mesh(wheelGeo, vmat);
+    const w = new THREE.Mesh(wheelGeos[wheel], vmat);
     w.position.set(x, .5, z); w.rotation.order = 'YXZ'; w.castShadow = true; tilt.add(w); return w;
   });
   const bubble = new THREE.Mesh(BALL, new THREE.MeshLambertMaterial({ color:'#5fdcff', transparent:true, opacity:.38, emissive:'#1b7fb0', depthWrite:false }));
   bubble.scale.setScalar(2.5); bubble.position.y = 1.4; bubble.visible = false; root.add(bubble);
   // 滑空するときに開く三角のつばさ
-  const wing = new THREE.Mesh(wingGeos[ci], vmat); wing.castShadow = true; wing.visible = false; tilt.add(wing);
+  const wing = new THREE.Mesh(wingOf(ci, paint), vmat); wing.castShadow = true; wing.visible = false; tilt.add(wing);
   const rocket = new THREE.Mesh(rocketGeo, vmat); rocket.castShadow = true; rocket.visible = false; tilt.add(rocket);
   const sleep = new THREE.Mesh(cloudGeo, vmat); sleep.position.y = 4; sleep.visible = false; root.add(sleep);
   const cart = new THREE.Mesh(cartGeo, vmat); cart.castShadow = true; cart.visible = false; tilt.add(cart);
@@ -1228,6 +1305,9 @@ const SFX = {
   tube: () => { seq([86, 83, 78, 74], .1, .5, 'sine', .15); noise(.6, 1200, 400, .3); },
   ready: () => seq([79, 91], .06, .2, 'square', .1),
   fire: () => noise(.8, 180, 420, .7, 0, seOut, .7),
+  crank: () => { for (let i = 0; i < 6; i++) noise(.06, 1800, 900, .25, AC ? AC.currentTime + i * .22 : 0); seq([60, 0, 62, 0, 64, 0, 65, 0, 67, 0, 69], .12, .1, 'triangle', .2); },
+  prize: () => seq([72, 76, 79, 84], .08, .25, 'triangle', .25),
+  prize2: () => { seq([72, 76, 79, 84, 88, 91], .08, .3, 'square', .1); seq([48, 0, 55, 0, 60], .1, .4, 'triangle', .25); },
   box: () => seq([79, 84, 88, 91], .055, .16, 'square', .1),
   open: () => { noise(.12, 2500, 6000, .3); tone(700, .12, 'triangle', .25, 1400); },
   tick: () => tone(1050, .04, 'square', .05),
@@ -1298,6 +1378,21 @@ function music() {   // 少し先の音を予約し続けて曲にする
 document.body.classList.toggle('tc', isTouch);
 const G = { mode:'menu', paused:false, time:0, t:0, gp:false, pts:null };   // mode: menu → count → race → end
 const sel = { ch: 0, co: 0, lv: 0, cpu: 2, ...load('sel', {}) };
+// ガチャ用のコインと持ち物。ブラウザに保存する。持ち物の記録は 'c8'(キャラ)や 'p0-3'(パーツ)の形
+const whole = (v, max) => clamp(Math.floor(Number(v)) || 0, 0, max);
+let purse = whole(load('purse', 0), 999999), got = 0; const own = new Set([].concat(load('own', [])));
+const hasChar = i => i < FREE_CHARS || own.has('c' + i), hasPart = (g, i) => i === 0 || own.has(`p${g}-${i}`);
+const fixWear = w => PARTS.map((g, n) => whole(Array.isArray(w) ? w[n] : 0, g.list.length - 1));   // おかしな値が来ても範囲におさめる
+const wear = fixWear(load('wear', [])).map((v, g) => hasPart(g, v) ? v : 0);
+function earn(n) { purse += n; got += n; save('purse', purse); }
+const PRIZES = [...CHARS.map((c, i) => ({ id: 'c' + i, ch: i, name: c.name, kind: 'ドライバー', rare: c.rare })).slice(FREE_CHARS),
+  ...PARTS.flatMap((g, n) => g.list.map((o, i) => ({ id: `p${n}-${i}`, g: n, i, name: o.name, kind: g.name, rare: o.rare })).slice(1))];
+// まだ持っていない物だけから選ぶ。先にレア度を決めて、その中から1つ
+function drawPrize() {
+  const left = PRIZES.filter(p => !own.has(p.id)), w = RARE_W.map((v, n) => left.some(p => p.rare === n) ? v : 0); let x = Math.random() * w.reduce((a, b) => a + b, 0), n = 0;
+  while (n < 2 && x >= w[n]) x -= w[n++];
+  const a = left.filter(p => p.rare === n); return a[Math.floor(Math.random() * a.length)];
+}
 if (!sel.v) { if (sel.cpu === 1) sel.cpu = 2; sel.v = 2; }   // 前の版の「CPUあり」は「ふつう」にする
 // オンライン対戦の状態(on: 部屋に入っている / roster: 出走表 / hold: 全員の準備待ち)
 const NET = { on:false, host:false, players:[], roster:null, hold:false, me:'', code:'' };
@@ -1337,14 +1432,14 @@ $('wheel').addEventListener('pointermove', e => { if (wheelDown) wheelMove(e); }
 const lapOf = k => clamp(Math.floor(k.prog / T.n) + 1, 1, LAPS);
 function setupRace() {
   karts.forEach(k => { scene.remove(k.m.root); k.m.bubble.material.dispose(); if (k.tag) { k.tag.material.map.dispose(); k.tag.material.dispose(); } }); traps.concat(shots).forEach(o => scene.remove(o.o));
-  karts = []; traps = []; shots = [];
+  karts = []; traps = []; shots = []; got = 0;
   boxes.forEach(b => { b.wait = 0; b.o.visible = true; }); coins.forEach(c => { c.wait = 0; });
-  const others = CHARS.map((_, i) => i).filter(i => i !== sel.ch), lv = LEVELS[sel.lv];
+  const others = CHARS.map((_, i) => i).filter(i => i < FREE_CHARS && i !== sel.ch), lv = LEVELS[sel.lv];
   const total = NET.roster ? NET.roster.length : sel.cpu ? 8 : 1, mySlot = sel.cpu ? 5 : 0;
   for (let s = 0; s < total; s++) {
     const en = NET.roster && NET.roster[s], me = en ? en.id === NET.me : s === mySlot, ci = en ? en.ci : me ? sel.ch : others[(s > 5 ? s - 1 : s)], c = CHARS[ci], human = me || !!(en && en.id);
     const remote = !!en && !me && (human || !NET.host);   // ほかの人のブラウザが動かすカート
-    const back = 5 + s * 3.2, lat = s % 2 ? 3.6 : -3.6, p = at(-back, lat), m = makeKart(ci);
+    const back = 5 + s * 3.2, lat = s % 2 ? 3.6 : -3.6, p = at(-back, lat), m = makeKart(ci, en ? en.cu : me ? wear : undefined);
     scene.add(m.root);
     karts.push({ n: s, name: en ? en.name : '', owner: en ? en.id : '', remote, ci, c, m, me, auto: !human, x: p.x, z: p.z, y: p.y, gy: p.y, head: yawAt(-back), dir: yawAt(-back), speed: 0, i: (Math.round(-back) + T.n) % T.n, prog: -back, lat,
       base: BASE_SPEED * lv.v * c.sp * (human ? 1 : cpuP().ai * (1.025 - s * .008)), steer: 0, drift: 0, ang: 0, charge: 0, boost: 0, spin: 0, fall: 0, glide: false, safe: 0, shield: 0, h: 0, vh: 0, jump: false,
@@ -1375,7 +1470,7 @@ function hurt(k) {
   if (k.shield > 0) { k.shield = 0; k.safe = 1; burst(k, ['#5fdcff', '#fff']); return; }
   k.spin = 1.15; k.safe = 2.8; loseCoin(k); k.speed *= .4; k.drift = 0; k.charge = 0; k.boost = 0; burst(k, ['#ffd21f', '#f0383f', '#fff']); if (near(k)) SFX.hit();
 }
-const addCoin = (k, n) => { k.coin = clamp(k.coin + n, 0, COIN_MAX); };
+const addCoin = (k, n) => { if (k.me && n > 0 && !k.done) earn(n); k.coin = clamp(k.coin + n, 0, COIN_MAX); };
 function loseCoin(k) { if (k.coin > 0) burst(k, ['#ffd21f', '#ffe97a'], 8); addCoin(k, -2); }   // スピンや落下で2枚なくす
 const near = k => k.me || Math.hypot(k.x - player.x, k.z - player.z) < 40;
 
@@ -1674,10 +1769,11 @@ function setPause(p) { if (G.mode !== 'race' && G.mode !== 'count' && p) return;
 function finish() {
   G.mode = 'end'; G.t = 0; const r = karts.filter(k => k.done).length, best = load('best3', {}), id = sel.co + '-' + sel.lv;
   G.record = !best[id] || player.done < best[id]; if (G.record) { best[id] = player.done; save('best3', best); }
+  earn(karts.length === 1 ? SOLO_COIN : RANK_COIN[clamp(r, 1, 8) - 1]);
   say(karts.length === 1 ? 'ゴール!' : r === 1 ? '優勝!' : r + '位でゴール!', 3); (r === 1 ? SFX.win : SFX.goal)(); $('touch').hidden = true; $('bPause').hidden = $('bBack').hidden = true;
 }
 function showResult() {
-  G.mode = 'result'; $('hud').hidden = true; $('bNext').disabled = false; $('bMenu').textContent = 'メニューへ戻る';
+  G.mode = 'result'; $('hud').hidden = true; $('bNext').disabled = false; $('bMenu').textContent = 'メニューへ戻る'; $('rCoin').textContent = `ガチャ用コイン +${got}枚(合計 ${purse}枚)`;
   if (NET.roster) { onlineResult(); $('pause').hidden = true; $('result').hidden = false; return; } const last = !G.gp || sel.co === COURSES.length - 1;
   if (G.gp) order.forEach((k, r) => { G.pts[k.ci] += POINTS[r]; });
   const rows = order.map((k, r) => ({ ci: k.ci, me: k.me, r: r + 1, txt: k.done ? fmt(k.done) : '走行中' }));
@@ -1716,26 +1812,57 @@ $('bHow').onclick = $('bHow2').onclick = () => openHow(null);
 const firstHow = start => { audioOn(); if (howSeen) start(); else openHow(start); };
 
 /* ===== 11. メニュー ===== */
-let faces = [];
+let faces = []; const thumbs = [];
+const swatch = i => { const a = [].concat(PARTS[0].list[i].c || CHARS[sel.ch].kart); return `linear-gradient(115deg,${a.map((c, n) => `${c} ${n * 100 / a.length}% ${(n + 1) * 100 / a.length}%`)})`; };
+const partPic = (g, i) => g === 0 ? `<i class="sw" style="background:${swatch(i)}"></i>` : thumbs[g][i] ? `<img alt="" src="${thumbs[g][i]}">` : '<i class="sw no"></i>';
 function makeFaces() {   // ドライバーの顔写真を3Dから撮る
   const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .1, 50); s.add(new THREE.HemisphereLight('#fff', '#aab', .75)); const l = new THREE.DirectionalLight('#fff', .5); l.position.set(2, 4, 5); s.add(l);
   c.position.set(1.1, 2.7, 5.4); c.lookAt(0, 2.12, 0); renderer.setPixelRatio(1); renderer.setSize(144, 144, false); renderer.setClearColor('#fff', 0);
-  faces = CHARS.map((_, i) => { const m = new THREE.Mesh(kartGeos[i], vmat); s.add(m); renderer.setClearColor('#cfeeff', 1); renderer.render(s, c); s.remove(m); return $('c').toDataURL('image/png'); });
+  const shoot = (geo, bg) => { const m = new THREE.Mesh(geo, vmat); s.add(m); renderer.setClearColor(bg, 1); renderer.render(s, c); s.remove(m); return $('c').toDataURL('image/png'); };
+  faces = CHARS.map((_, i) => shoot(bodyOf(i), '#cfeeff'));
+  c.position.set(3, .9, 1.4); c.lookAt(0, 0, 0); c.fov = 22; c.updateProjectionMatrix(); thumbs[1] = wheelGeos.map(g => shoot(g, '#e6ecf5'));
+  thumbs[2] = decoGeos.map(g => { if (!g) return ''; g.computeBoundingSphere(); const b = g.boundingSphere, d = b.radius * 5.4; c.position.set(b.center.x + d * .45, b.center.y + d * .3, b.center.z + d * .84); c.lookAt(b.center); return shoot(g, '#e6ecf5'); });
 }
 let tab = 0;   // メニューで開いているタブ
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; refreshMenu(); } };
 // スクロールできる画面には、いちばん下に着くまで「下につづく」を出す
 const cues = [$('menu'), ...document.querySelectorAll('.panel>div')].map(el => { const m = document.createElement('div'); m.className = 'more'; m.innerHTML = '<span>▼ 下につづく</span>'; el.insertBefore(m, el.id === 'menu' ? $('start') : el.parentNode.id === 'how' ? el.lastElementChild : null); return [el, m]; });
 setInterval(() => { for (const [el, m] of cues) m.hidden = !el.clientHeight || el.scrollHeight - el.clientHeight - el.scrollTop < 14; }, 250);
+let group = 0, gTimer = 0;
+function drawCustom() {
+  const done = PRIZES.every(p => own.has(p.id)), n = PRIZES.filter(p => own.has(p.id)).length;
+  $('purse').innerHTML = `コイン ${purse}枚 <small>景品 ${n}/${PRIZES.length}</small>`;
+  $('bGacha').textContent = done ? 'ぜんぶ集めました!' : `ガチャを引く(${GACHA_COST}枚)`; $('bGacha').disabled = done || purse < GACHA_COST;
+  $('groups').innerHTML = PARTS.map((g, i) => `<button role="tab" data-i="${i}" class="${i === group ? 'on' : ''}" aria-selected="${i === group}">${g.name}</button>`).join('');
+  $('parts').innerHTML = PARTS[group].list.map((o, i) => `<button data-i="${i}" class="pick ${i === wear[group] ? 'on' : ''} ${hasPart(group, i) ? '' : 'lock'}" aria-pressed="${i === wear[group]}">${partPic(group, i)}${o.name}</button>`).join('');
+  $('partNote').textContent = done ? '好きな組み合わせで走ろう。' : purse < GACHA_COST ? `あと${GACHA_COST - purse}枚で引けます。レースでコインを集めよう。` : '同じ物は2回出ません。' + RARE.map((t, i) => `${t}${RARE_W[i]}%`).join('・');
+}
+function putOn(g, i) { wear[g] = i; save('wear', wear); refreshMenu(); }
+$('groups').onclick = e => { const b = e.target.closest('button'); if (b) { group = +b.dataset.i; drawCustom(); } };
+$('parts').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, o = PARTS[group].list[i]; if (hasPart(group, i)) putOn(group, i); else $('partNote').textContent = `「${o.name}」はガチャで出ます(${RARE[o.rare]})`; };
+function pull() {
+  if (purse < GACHA_COST || $('gacha').className.includes('roll')) return; const p = drawPrize(); if (!p) return;
+  // 先に支払いと保存をすませる。演出の途中で閉じても景品は残る
+  purse -= GACHA_COST; own.add(p.id); save('purse', purse); save('own', [...own]); audioOn(); SFX.crank();
+  const el = $('gacha'); el.hidden = false; el.className = 'panel roll'; el.style.setProperty('--cap', ['#1677d8', '#f0383f', '#ffb01f'][p.rare]);
+  $('gTitle').textContent = 'ガチャ'; $('gText').textContent = 'なにが出るかな…'; $('prize').innerHTML = p.g === undefined ? `<img alt="" src="${faces[p.ch]}">` : partPic(p.g, p.i);
+  clearTimeout(gTimer); gTimer = setTimeout(() => {
+    el.className = 'panel open'; (p.rare === 2 ? SFX.win : p.rare ? SFX.prize2 : SFX.prize)(); $('gTitle').textContent = p.name + '!'; $('gText').textContent = `${RARE[p.rare]}・${p.kind} 残りのコイン ${purse}枚`;
+    $('gUse').textContent = p.g === undefined ? 'このキャラで走る' : 'つける'; $('gUse').onclick = () => { if (p.g === undefined) { sel.ch = p.ch; refreshMenu(); } else { group = p.g; putOn(p.g, p.i); } el.hidden = true; };
+    const more = PRIZES.some(q => !own.has(q.id)); $('gMore').textContent = more ? `もう1回(${GACHA_COST}枚)` : 'ぜんぶ集めました!'; $('gMore').disabled = !more || purse < GACHA_COST; refreshMenu();
+  }, 1500);
+}
+$('bGacha').onclick = $('gMore').onclick = pull; $('gEnd').onclick = () => { $('gacha').hidden = true; refreshMenu(); };
 function refreshMenu() {
   const pick = (id, arr, k, html) => {
     if (!$(id).children.length) { $(id).innerHTML = arr.map((o, i) => `<button class="pick" data-i="${i}">${html(o, i)}</button>`).join('');
-      $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; sel[k] = +b.dataset.i; if (k === 'co') buildWorld(sel.co); refreshMenu(); }; }
+      $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (k === 'ch' && !hasChar(i)) { $('about').textContent = `${CHARS[i].name}(${CHARS[i].animal})は、ガチャで仲間になります`; return; } sel[k] = i; if (k === 'co') buildWorld(sel.co); refreshMenu(); }; }
     [...$(id).children].forEach((b, i) => { b.classList.toggle('on', i === sel[k]); b.setAttribute('aria-pressed', i === sel[k]); });
   };
   pick('chars', CHARS, 'ch', (o, i) => `<img alt="" src="${faces[i]}">${o.name}`);
   pick('courses', COURSES, 'co', o => `${o.name}<small>${o.sub}</small>`); pick('levels', LEVELS, 'lv', o => o.name); pick('cpus', CPU, 'cpu', o => o.name);
-  const now3 = [['ドライバー', CHARS[sel.ch].name], ['コース', COURSES[sel.co].name], ['スピード・CPU', LEVELS[sel.lv].name + '・' + CPU[sel.cpu].name]];
+  [...$('chars').children].forEach((b, i) => b.classList.toggle('lock', !hasChar(i))); drawCustom();
+  const now3 = [['ドライバー', CHARS[sel.ch].name], ['コース', COURSES[sel.co].name], ['スピード', LEVELS[sel.lv].name + '・' + CPU[sel.cpu].name], ['ガチャ', `コイン${purse}枚`]];
   $('tabs').innerHTML = now3.map(([a, v], i) => `<button role="tab" data-i="${i}" class="${i === tab ? 'on' : ''}" aria-selected="${i === tab}">${a}<small>${v}</small></button>`).join('');
   document.querySelectorAll('#menu section').forEach(e => e.classList.toggle('on', +e.dataset.tab === tab));
   const c = CHARS[sel.ch], b = load('best3', {})[sel.co + '-' + sel.lv];
@@ -1868,7 +1995,7 @@ function resize() {
   Object.assign(view, { w, h, rot }); app.classList.toggle('rot', rot);
   Object.assign(app.style, rot ? { width: w + 'px', height: h + 'px', transform: `translateX(${h}px) rotate(90deg)` } : { width: '', height: '', transform: '' });
   app.style.setProperty('--vw', w / 100 + 'px'); app.style.setProperty('--vh', h / 100 + 'px');
-  document.body.classList.toggle('pt', w <= h); document.body.classList.toggle('ls', w > h && h <= 480); document.body.classList.toggle('tabs', w <= h || h <= 800);
+  document.body.classList.toggle('pt', w <= h); document.body.classList.toggle('ls', w > h && h <= 480); document.body.classList.add('tabs');
   renderer.setPixelRatio(pixelRatio); renderer.setSize(w, h, false); camera.aspect = w / h;
   if (!$('menu').hidden) { const m = $('menu'); if (w > h) camera.setViewOffset(w, h, m.offsetWidth / 2, 0, w, h); else camera.setViewOffset(w, h, 0, m.offsetHeight / 2 - 24, w, h); } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
@@ -1908,7 +2035,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 10;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 11;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -1942,7 +2069,7 @@ async function makeRoom(tries = 0) {
   try { await loadPeer(); } catch (e) { return leave('【原因3】通信の部品を読み込めませんでした。広告ブロックなどの拡張機能を切るか、別の回線で試してください。'); }
   NET.code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);   // 6けたの数字(日本語入力のままでも打てるように、文字は使わない)
   const p = NET.peer = new Peer(ID_HEAD + NET.code, PEER_OPT);
-  p.on('open', () => { if (NET.peer !== p || NET.on) return; clearTimeout(NET.timer); Object.assign(NET, { on:true, host:true, me:'host', racing:false, players:[{ id:'host', name: clean($('oName').value), ch: sel.ch }] }); note(''); openOnline(); lobby(); });
+  p.on('open', () => { if (NET.peer !== p || NET.on) return; clearTimeout(NET.timer); Object.assign(NET, { on:true, host:true, me:'host', racing:false, players:[{ id:'host', name: clean($('oName').value), ch: sel.ch, cu: wear }] }); note(''); openOnline(); lobby(); });
   p.on('connection', c => {
     c.on('data', d => { if (NET.peer === p && d && typeof d === 'object') hostGet(c, d); });
     c.on('close', () => { if (NET.peer === p) drop(c.peer); });
@@ -1957,7 +2084,7 @@ function hostGet(c, d) {
   if (d.t === 'hi') {
     if (d.v !== NET_VER) { send(c, { t:'old' }); note(clean(d.name) + 'さんは古いページを開いているため入れません。ページの開き直し(PCは Ctrl + F5)を頼んでください。'); setTimeout(() => c.close(), 500); return; }
     if (!p) { if (NET.players.length >= MAX_PLAYERS) { send(c, { t:'full' }); setTimeout(() => c.close(), 500); return; } p = { id: c.peer, conn: c }; NET.players.push(p); SFX.box(); }
-    p.name = clean(d.name); p.ch = int(d.ch, CHARS.length - 1); p.last = now(); lobby(); return;
+    p.name = clean(d.name); p.ch = int(d.ch, CHARS.length - 1); p.cu = fixWear(d.cu); p.last = now(); lobby(); return;
   }
   if (!p) return; p.last = now();
   if (d.t === 'ready') { p.ready = true; checkReady(); }
@@ -1977,7 +2104,7 @@ async function joinRoom() {
   p.on('open', id => {
     if (NET.conn || NET.peer !== p) return; NET.stage = 2; note('部屋につないでいます…');
     const c = NET.conn = p.connect(ID_HEAD + code, { reliable: true, serialization: 'json' }); NET.me = id;
-    c.on('open', () => send(c, { t:'hi', v: NET_VER, name: $('oName').value, ch: sel.ch }));
+    c.on('open', () => send(c, { t:'hi', v: NET_VER, name: $('oName').value, ch: sel.ch, cu: wear }));
     c.on('data', d => { if (NET.peer === p && d && typeof d === 'object') { NET.last = now(); guestGet(d); } });
     c.on('close', () => { if (NET.peer === p) leave(NET.on ? '部屋との接続が切れました。' : whyFailed()); });
     c.on('error', () => { if (NET.peer === p && !NET.on) leave(whyFailed()); });
@@ -1989,7 +2116,7 @@ function guestGet(d) {
   if (d.t === 'full') leave('この部屋は満員です(8人まで)。');
   if (d.t === 'lobby' && Array.isArray(d.players)) {
     clearTimeout(NET.timer); const first = !NET.on; NET.on = true; NET.racing = !!d.racing;
-    NET.players = d.players.slice(0, 8).map(p => ({ id: String(p.id), name: clean(p.name), ch: int(p.ch, 7) }));
+    NET.players = d.players.slice(0, 8).map(p => ({ id: String(p.id), name: clean(p.name), ch: int(p.ch, CHARS.length - 1) }));
     NET.co = int(d.co, COURSES.length - 1); NET.lv = int(d.lv, 2); NET.cpu = int(d.cpu, CPU.length - 1);
     if (first || d.back) { note(''); backToLobby(); } else if (!NET.roster) drawLobby();
   }
@@ -2007,25 +2134,25 @@ function lobby(back) {   // ホスト:今の部屋の様子を全員へ送る
 function drawLobby() {
   $('oCodeBig').textContent = NET.code; $('oCount').textContent = NET.players.length;
   $('oList').innerHTML = NET.players.map(p => `<li class="${p.id === NET.me ? 'me' : ''}"><img alt="" src="${faces[p.ch]}"><span>${esc(p.name)}</span><small>${p.id === 'host' ? 'ホスト' : ''}</small></li>`).join('');
-  $('oChars').innerHTML = CHARS.map((c, i) => `<button class="pick ${i === sel.ch ? 'on' : ''}" data-i="${i}" aria-label="${c.name}"><img alt="" src="${faces[i]}"></button>`).join('');
+  $('oChars').innerHTML = CHARS.map((c, i) => `<button class="pick ${i === sel.ch ? 'on' : ''} ${hasChar(i) ? '' : 'lock'}" ${hasChar(i) ? '' : 'disabled'} data-i="${i}" aria-label="${c.name}"><img alt="" src="${faces[i]}"></button>`).join('');
   const row = (id, arr, v) => { $(id).innerHTML = arr.map((o, i) => `<button class="pick ${i === v ? 'on' : ''}" data-i="${i}" ${NET.host ? '' : 'disabled'}>${o.name}</button>`).join(''); };
   row('oCourse', COURSES, NET.co); row('oLevel', LEVELS, NET.lv); row('oCpu', CPU, NET.cpu);
   $('oStart').hidden = !NET.host; $('oWait').textContent = NET.host ? (NET.players.length < 2 ? '友達が入ると名前が出ます。CPUの強さを選ぶと、足りない分はCPUが走ります。' : '') : NET.racing ? 'レース中です。次のレースから参加できます。' : 'ホストがレースを始めるのを待っています。';
 }
-$('oChars').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel.ch = +b.dataset.i; refreshMenu(); if (NET.host) { NET.players[0].ch = sel.ch; lobby(); } else { send(NET.conn, { t:'hi', v: NET_VER, name: $('oName').value, ch: sel.ch }); drawLobby(); } };
+$('oChars').onclick = e => { const b = e.target.closest('button'); if (!b) return; sel.ch = +b.dataset.i; refreshMenu(); if (NET.host) { NET.players[0].ch = sel.ch; lobby(); } else { send(NET.conn, { t:'hi', v: NET_VER, name: $('oName').value, ch: sel.ch, cu: wear }); drawLobby(); } };
 for (const [id, k] of [['oCourse', 'co'], ['oLevel', 'lv'], ['oCpu', 'cpu']]) $(id).onclick = e => { const b = e.target.closest('button'); if (!b || !NET.host) return; sel[k] = +b.dataset.i; refreshMenu(); lobby(); };
 function backToLobby() { NET.roster = null; NET.hold = false; toMenu(); openOnline(); drawLobby(); }
 
 /* --- レースの開始 --- */
 function hostStart() {
-  const ps = NET.players, used = ps.map(p => p.ch), free = CHARS.map((_, i) => i).filter(i => !used.includes(i)), roster = [];
+  const ps = NET.players, used = ps.map(p => p.ch), free = CHARS.map((_, i) => i).filter(i => i < FREE_CHARS && !used.includes(i)), roster = [];
   if (sel.cpu) for (let s = 0; s < 8 - ps.length; s++) roster.push({ id:'', name:'', ci: free[s % free.length] });
-  ps.slice().sort(() => Math.random() - .5).forEach(p => { p.slot = roster.length; p.ready = p.id === 'host'; p.last = now(); roster.push({ id: p.id, name: p.name, ci: p.ch }); });
+  ps.slice().sort(() => Math.random() - .5).forEach(p => { p.slot = roster.length; p.ready = p.id === 'host'; p.last = now(); roster.push({ id: p.id, name: p.name, ci: p.ch, cu: p.cu }); });
   toAll({ t:'start', roster, co: sel.co, lv: sel.lv }); prepare(roster, sel.co, sel.lv);
   NET.goTimer = setTimeout(sendGo, 8000); checkReady();   // 準備が遅い人がいても8秒で始める
 }
 function prepare(roster, co, lv) {
-  NET.roster = roster.map(r => ({ id: String(r.id ?? ''), name: r.id ? clean(r.name) : '', ci: int(r.ci, 7) })); NET.hold = true; NET.sent = 0;
+  NET.roster = roster.map(r => ({ id: String(r.id ?? ''), name: r.id ? clean(r.name) : '', ci: int(r.ci, CHARS.length - 1), cu: fixWear(r.cu) })); NET.hold = true; NET.sent = 0;
   if (!NET.roster.some(r => r.id === NET.me)) { NET.roster = null; NET.hold = false; NET.racing = true; return drawLobby(); }
   sel.co = co; sel.lv = lv; $('online').hidden = $('how').hidden = $('sound').hidden = true;
   startRace(); say('みんなを待っています', 9); setTimeout(() => send(NET.conn, { t:'ready' }), 50);
@@ -2103,7 +2230,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '18';
+const VERSION = '19';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
@@ -2114,7 +2241,7 @@ async function checkVersion() {
 }
 function boot() {
   checkVersion();
-  if (!CHARS[sel.ch]) sel.ch = 0; if (!COURSES[sel.co]) sel.co = 0; if (!LEVELS[sel.lv]) sel.lv = 0; if (!CPU[sel.cpu]) sel.cpu = 2;
+  if (!CHARS[sel.ch] || !hasChar(sel.ch)) sel.ch = 0; if (!COURSES[sel.co]) sel.co = 0; if (!LEVELS[sel.lv]) sel.lv = 0; if (!CPU[sel.cpu]) sel.cpu = 2;
   makeFaces(); buildWorld(sel.co); refreshMenu(); show(false); $('load').hidden = true;
   const room = new URLSearchParams(location.search).get('room'); if (room && !IN_CLAUDE) { $('bOnline').onclick(); $('oCode').value = room.slice(0, 6); }
   requestAnimationFrame(t => { lastT = performance.now(); loop(t); });
