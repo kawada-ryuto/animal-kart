@@ -171,7 +171,7 @@ body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls
   <section data-tab="2"><h2>CPU(ライバル)の強さ</h2><div id="cpus" class="five"></div></section>
   <section data-tab="3"><h2>ガチャ・カスタム</h2>
     <div id="bank"><div><span id="purse"></span><p id="partNote"></p></div><button class="go" id="bGacha"></button></div>
-    <div id="groups" class="three" role="tablist"></div><div id="parts" class="five"></div></section>
+    <div id="groups" class="four" role="tablist"></div><div id="parts" class="five"></div></section>
   <div id="start"><button class="go" id="bGP">グランプリ</button>
   <button class="go sub" id="bOne">このコース<wbr>だけ走る</button><button class="go net" id="bOnline">みんなで対戦</button></div>
 </div>
@@ -230,6 +230,8 @@ body.ls #pause .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}body.ls
     <li><span id="dang"></span>で角度を調整。内側で深く、外側で浅くなる</li>
     <li>火花が <i style="background:#4fd2ff"></i>青 か <i style="background:#ff8a1c"></i>オレンジ になったらはなすとダッシュ</li>
   </ol>
+  <h3>風よけと近道</h3>
+  <p>前のカートのすぐ後ろを1秒ほどついて行くと、風の抵抗がなくなって加速します。どのコースにも「近道」の看板があり、地図ではオレンジの点線です。でこぼこ道なので、ダッシュのアイテムを使いながら走りぬけましょう。アイテムなしで入ると、ふつうの道よりおそくなります。</p>
   <h3>後ろをガードする</h3>
   <p>ネバネバかボールを持っているとき、アイテムのボタンを押し続けると、カートの後ろに構えます。後ろから来たボールを1回防ぎ、さわった相手はスピンします。はなすと使います。トップハンターは防げません。</p>
   <h3>ガチャとカスタム</h3>
@@ -263,6 +265,8 @@ const COIN_UP = .006;   // コイン1枚で最高速が上がる割合(10枚で6
 const ROCKET_TIME = 4;  // 自動運転ロケットの秒数
 const DODGE = .25;      // トップハンターが当たる直前の何秒以内にダッシュを使えばよけられるか(小さいほど難しい)
 const RAIL = 7;         // トロッコの線路の間かく
+const CUT_W = 4.5, CUT_SLOW = .36;   // 近道の幅の半分と、ダッシュなしで入ったときの速さ
+const DRAFT_TIME = 1.1;  // 前の相手のうしろに何秒つくと加速するか
 const LAPS = 3;         // 周回数
 const BASE_SPEED = 46;  // 基本の最高速度
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
@@ -292,15 +296,16 @@ const PARTS = [
   { name:'カートの色', list:[{ name:'いつもの色' }, { name:'そらいろ', c:'#5cc4ff', rare:0 }, { name:'ミント', c:'#7fe3bd', rare:0 }, { name:'ももいろ', c:'#ff9ecb', rare:0 }, { name:'こげちゃ', c:'#6b4127', rare:0 }, { name:'まっくろ', c:'#2b2f45', rare:0 },
     { name:'しましまハチ', c:['#ffce1f', '#2b2f45'], rare:1 }, { name:'ソーダ', c:['#3fd07a', '#fff6df', '#ff5f6d'], rare:1 }, { name:'にじいろ', c:['#f0383f', '#ffb01f', '#35b94a', '#1677d8', '#a04fe0'], rare:2 }, { name:'ゴールド', c:['#ffc21a', '#ffe27a'], rare:2 }] },
   { name:'タイヤ', list:[{ name:'ふつうのタイヤ' }, { name:'赤いホイール', rare:0 }, { name:'すいか', rare:0 }, { name:'ドーナツ', rare:1 }, { name:'スター', rare:1 }, { name:'金のホイール', rare:2 }] },
-  { name:'かざり', list:[{ name:'なし' }, { name:'はた', rare:0 }, { name:'リボン', rare:0 }, { name:'お花', rare:0 }, { name:'ふうせん', rare:0 }, { name:'天使の輪', rare:1 }, { name:'四連マフラー', rare:1 }, { name:'こうもりの羽', rare:1 }, { name:'にじのアーチ', rare:2 }, { name:'王かん', rare:2 }] }
+  { name:'かざり', list:[{ name:'なし' }, { name:'はた', rare:0 }, { name:'リボン', rare:0 }, { name:'お花', rare:0 }, { name:'ふうせん', rare:0 }, { name:'天使の輪', rare:1 }, { name:'四連マフラー', rare:1 }, { name:'こうもりの羽', rare:1 }, { name:'にじのアーチ', rare:2 }, { name:'王かん', rare:2 }] },
+  { name:'グライダー', list:[{ name:'いつもの翼' }, { name:'紙ひこうき', rare:0 }, { name:'はっぱ', rare:0 }, { name:'パラソル', rare:0 }, { name:'ひしがた凧', rare:1 }, { name:'ちょうちょ', rare:1 }, { name:'ドラゴンの翼', rare:2 }, { name:'にじの翼', rare:2 }] }
 ];
 // CPUの強さ。ai=最高速の倍率 wait=前に出すぎたときの手加減 chase=おくれたときの追い上げ look=よける相手を見つける距離 trap=ネバネバをよけるか start=スタートダッシュの成功率 guard=後ろに構えて防御するか
 const CPU = [
   { name:'なし' },
-  { name:'よわい', ai:.86, wait:.18, chase:.03, look:.45, trap:0, start:0 },
-  { name:'ふつう', ai:.94, wait:.11, chase:.06, look:.8, trap:1, start:.15 },
-  { name:'つよい', ai:1.0, wait:.05, chase:.08, look:1, trap:1, start:.5, guard:1 },
-  { name:'最強', ai:1.045, wait:.01, chase:.1, look:1.2, trap:1, start:.9, guard:1 }
+  { name:'よわい', ai:.86, wait:.18, chase:.03, look:.45, trap:0, start:0, cut:0 },
+  { name:'ふつう', ai:.94, wait:.11, chase:.06, look:.8, trap:1, start:.15, cut:.35 },
+  { name:'つよい', ai:1.0, wait:.05, chase:.08, look:1, trap:1, start:.5, guard:1, cut:.7 },
+  { name:'最強', ai:1.045, wait:.01, chase:.1, look:1.2, trap:1, start:.9, guard:1, cut:1 }
 ];
 const cpuP = () => CPU[sel.cpu || 2];   // 「なし」でも、対戦で抜けた人の代わりは「ふつう」で走る
 const LEVELS = [
@@ -311,6 +316,7 @@ const LEVELS = [
 // pts = [x, z, 高さ] を順番につないだ輪がコースになる。高さが0より低い所は海の中
 //        belt = 動く歩道(進行方向の右は前へ、左は後ろへ流れる) / deck = 2階のフェンスつき通路
 // zones: bridge = フェンスのない橋(落ちる) / gap = 道のない谷(飛びこえる) / ice = すべる氷の道。[種類, 始まり, 終わり](1周を0〜1で表す)
+// cuts = 近道。[入口, 出口, 入口の左右(1 右 / -1 左), 出口の左右, ふくらみ, 出口の角度, 入口の角度]
 const COURSES = [
   // temple = 石の遺跡の通路 / hop = 上を通るとはねるキノコ(谷を飛びこえる)
   { name:'ジャングル遺跡', sub:'キノコ・石の神殿', tree:'jungle', stars:0, ruins:1, fogR:[70,470],
@@ -318,33 +324,33 @@ const COURSES = [
     ground:['#a58a55','#3f9a3a','#2c7d34'], road:'#8a7455', curb:['#8f9a7c','#d8d2b4'], deckC:['#b9b394','#8f9a7c','#a39d80'],
     pts:[[0,160,5],[85,160,5],[150,142,6],[176,90,7],[172,20,7],[165,-50,7],[138,-112,9],[78,-142,11],[8,-150,11],[-55,-146,12],[-115,-160,14],[-168,-128,17],[-176,-68,23],[-134,-28,31],[-72,-20,38],[-8,-22,28],[55,-14,14],[92,24,9],[66,66,7],[8,70,8],[-55,56,9],[-112,42,10],[-166,62,9],[-180,114,6],[-140,154,5],[-72,162,5]],
     zones:[['gap',.142,.152],['gap',.190,.200],['temple',.268,.385],['deck',.462,.556],['gap',.556,.598],['bridge',.712,.775]], box:[.06,.25,.44,.64,.86], pads:[[.035,3],[.235,0],[.41,0],[.625,0],[.93,-2]], hop:[.138,.186], glide:[.549],
-    enemy:'boulder', enemyName:'大岩', walker:'monkey', cross:[.10,.82], swing:[.33] },
+    enemy:'boulder', enemyName:'大岩', walker:'monkey', cross:[.10,.82], swing:[.33], cuts:[[.608,.709,1,1,1.3,.8,0]] },
   { name:'マグマ火山', sub:'落ちる橋と火柱', tree:'spike', stars:0, volcano:[-5,35,95],
     sky:['#2a0d1c','#d9481f'], fog:'#a83a1e', sea:'#ff5a12', sun:'#ffc89a', sunI:.8, hemi:['#ffc7a0','#b03a18',.62],
     ground:['#7a3a2c','#54404a','#453540'], road:'#7d7078', curb:['#ffd21f','#3a2a33'],
     pts:[[0,165,7],[85,162,7],[158,118,9],[178,30,13],[150,-58,15],[88,-70,12],[56,-124,10],[-6,-164,9],[-82,-158,11],[-108,-92,15],[-168,-72,12],[-182,4,9],[-152,72,8],[-168,136,7],[-95,168,7]],
     zones:[['bridge',.17,.29],['gap',.482,.494],['bridge',.70,.80]], box:[.10,.32,.55,.86], pads:[[.05,3],[.36,0],[.66,0],[.95,0]], jump:[.476],
-    enemy:'rock', enemyName:'マグマ岩', walker:'crab', cross:[.42], geyser:[.14,.60] },
+    enemy:'rock', enemyName:'マグマ岩', walker:'crab', cross:[.42], geyser:[.14,.60], cuts:[[.812,.92,-1,-1,1,.7,.4]] },
   { name:'オーロラ雪山', sub:'空を滑空・氷の道', tree:'pine', stars:1,
     sky:['#0d1450','#5a63c4'], fog:'#4d58b0', sea:'#5f86d8', sun:'#d5defF', sunI:.62, hemi:['#c4ceff','#7a86d0',.62],
     ground:['#c9d9ff','#f1f6ff','#dbe6ff'], road:'#4a5488', curb:['#ffd21f','#f0383f'],
     pts:[[0,165,12],[90,165,12],[160,145,17],[172,95,24],[118,72,31],[52,92,37],[2,86,41],[-22,50,42],[2,16,40],[55,6,37],[118,6,30],[172,-24,22],[168,-90,18],[112,-112,20],[62,-158,25],[-10,-152,28],[-70,-142,24],[-130,-142,18],[-178,-92,16],[-154,-40,15],[-104,-14,16],[-84,24,16],[-108,66,14],[-158,98,12],[-155,146,12],[-105,164,12]],
-    zones:[['ice',.13,.24],['gap',.395,.45],['gap',.645,.70],['ice',.79,.89]], box:[.09,.30,.52,.76], pads:[[.04,-3],[.36,0],[.61,0],[.95,0]], glide:[.388,.638],
-    enemy:'snow', enemyName:'大雪玉', walker:'snowman', cross:[.18,.93], swing:[.56] },
+    zones:[['ice',.13,.24],['gap',.395,.45],['gap',.645,.70],['ice',.79,.89]], box:[.09,.30,.52,.76], pads:[[.04,4],[.36,0],[.61,0],[.95,0]], glide:[.388,.638],
+    enemy:'snow', enemyName:'大雪玉', walker:'snowman', cross:[.18,.93], swing:[.56], cuts:[[.056,.16,-1,-1,1.3,.8,0]] },
   { name:'ショッピングモール', sub:'2階建て・動く歩道', tree:'plant', stars:0, base:2.6, flat:1,
     sky:['#fff4dc','#fff4dc'], fog:'#ffeccb', sea:'#ffeccb', sun:'#fff6e6', sunI:.55, hemi:['#ffffff','#e7cfae',.72],
     ground:['#f7e8cf','#f7e8cf','#f1ddbd'], road:'#8f7fb5', curb:['#ff5a8a','#ffffff'],
     pts:[[0,150,3],[85,150,3],[138,140,3],[150,98,3],[112,74,3],[58,72,4],[26,44,7],[48,8,11],[98,4,15],[148,-12,15],[164,-62,15],[148,-118,15],[96,-150,15],[30,-155,15],[-30,-155,11],[-90,-155,5],[-148,-148,3],[-176,-102,3],[-150,-56,3],[-96,-60,3],[-44,-74,3],[-14,-40,3],[-40,2,3],[-104,8,3],[-160,26,3],[-176,84,3],[-150,136,3],[-80,150,3]],
     zones:[['deck',.235,.33],['bridge',.33,.42],['deck',.42,.512],['gap',.512,.565],['belt',.09,.15],['belt',.72,.79],['ice',.86,.92]], iceColor:['#fff7c9','#ffeb9a'],
     box:[.07,.30,.60,.82], pads:[[.04,3],[.27,0],[.48,0],[.95,0]], glide:[.505],
-    enemy:'cart', enemyName:'暴走カート', walker:'robot', cross:[.17,.68] },
+    enemy:'cart', enemyName:'暴走カート', walker:'robot', cross:[.17,.69], cuts:[[.653,.748,1,1,1.3,.8,0]] },
   // tube = 海の中のガラスのトンネル / slide = 水が流れるスライダー / pipe = 土管(どちらも前へ押し流される)
   { name:'富津岬', sub:'海中トンネル・滝', tree:'matsu', stars:0, dive:1, beach:1,
     sky:['#3f78d8','#ffd9a8'], fog:'#ffcfa3', sea:'#2b93c9', sun:'#ffe0b0', sunI:.85, hemi:['#fff0dc','#c9a878',.6],
     ground:['#f6dfa6','#f0d592','#e6c67e'], road:'#6f7688', curb:['#1fa6dd','#ffffff'],
     pts:[[0,165,4],[85,165,4],[150,145,4],[178,85,2],[168,22,-8],[142,-35,-16],[150,-95,-16],[108,-138,-12],[50,-152,-2],[0,-158,4],[-55,-162,14],[-110,-148,30],[-152,-105,44],[-168,-50,48],[-140,2,48],[-85,14,29],[-35,-16,23],[20,-26,17],[52,20,11],[8,62,7],[-60,68,4],[-130,72,4],[-176,112,4],[-150,156,4],[-80,166,4]],
     zones:[['tube',.135,.362],['pipe',.374,.482],['slide',.558,.785]], river:[.484,.558], box:[.06,.27,.51,.81], pads:[[.04,3],[.21,0],[.33,0],[.93,-2]], jump:[.549],
-    enemy:'gull', enemyName:'カモメ', walker:'crab', cross:[.10,.87], duck:[.63,.73] },
+    enemy:'gull', enemyName:'カモメ', walker:'crab', cross:[.10,.87], duck:[.63,.73], cuts:[[.802,.913,-1,-1,1.3,.8,0]] },
   // rail = 光るガードレールつきの道 / rings = くぐると加速する輪。[1周の中の位置, 左右]。続けてくぐるとコンボになる
   { name:'ドパガキロード', sub:'宇宙・虹色の道', tree:'plant', stars:1, space:1, grav:.6, fogR:[260,1100],
     sky:['#0b0330','#4b1a8f'], fog:'#1a0a4a', sea:'#1a0a4a', sun:'#ffffff', sunI:.6, hemi:['#ffffff','#b06cff',.72],
@@ -352,14 +358,14 @@ const COURSES = [
     pts:[[0,170,60],[85,170,60],[150,146,68],[178,80,84],[170,-10,94.0],[164,-32,90.9],[148,-49,87.9],[125,-55,84.8],[103,-49,81.7],[86,-32,78.7],[80,-10,75.6],[86,13,72.5],[102,29,69.5],[125,35,66.4],[148,29,63.3],[164,13,60.3],[170,-10,57.2],[164,-32,54.1],[148,-49,51.1],[125,-55,48.0],[62,-62,46],[8,-108,42],[-50,-160,46],[-130,-158,58],[-180,-100,74],[-150,-32,88],[-78,-6,84],[-38,44,68],[-88,92,56],[-156,86,54],[-190,126,56],[-150,166,59],[-78,170,60]],
     zones:[['bridge',.02,.085],['gap',.451,.466],['bridge',.635,.70],['bridge',.785,.84],['bridge',.925,.985]], box:[.105,.375,.515,.775,.91], pads:[[.03,0],[.13,4],[.34,0],[.42,0],[.49,0],[.62,0],[.73,0],[.89,0],[.965,-3]], jump:[.447],
     rings:[[.045,-5],[.06,0],[.075,5],[.22,5],[.24,0],[.26,-5],[.28,0],[.30,5],[.54,-4],[.56,4],[.58,-4],[.66,0],[.68,5],[.70,0],[.80,-5],[.82,0],[.84,5]], arches:[.15,.475,.865], signs:[.025,.60],
-    enemy:'ufo', enemyName:'UFO', walker:'alien', cross:[.88] },
+    enemy:'ufo', enemyName:'UFO', walker:'alien', cross:[.88], cuts:[[.171,.27,-1,-1,1.3,.8,0]] },
   // mine = 坑道 / cart = トロッコの線路(自動で走り、左右で3本の線路を乗りかえる) / breaks = 線路が切れている所。[始まり, 終わり, 線路(-1 左 / 1 右)] / cave = 大空洞の [x, z, 半径, 高さ]
   { name:'クリスタル鉱山', sub:'トロッコ・大空洞', tree:'mine', stars:0, base:5, cave:[-5,18,90,50], fogR:[150,560],
     sky:['#3f8fd0','#ffe3b3'], fog:'#efc08a', sea:'#b87c48', sun:'#fff0d0', sunI:.8, hemi:['#fff2dc','#a8703f',.6],
     ground:['#c9935a','#b98049','#a56c3c'], road:'#85705f', curb:['#ffc21f','#33303c'],
     pts:[[0,165,16],[85,165,16],[150,148,17],[180,98,18],[160,48,15],[105,30,10],[50,48,6],[0,62,4],[-50,50,3],[-62,5,3],[-20,-22,3],[40,-18,4],[95,-28,7],[150,-35,12],[178,-85,20],[150,-135,28],[95,-155,34],[40,-135,38],[-10,-100,34],[-60,-95,26],[-100,-140,22],[-150,-150,26],[-185,-105,24],[-180,-50,14],[-150,-5,12],[-120,45,12],[-165,90,13],[-150,145,15],[-85,165,16]],
-    zones:[['mine',0.142,0.214],['mine',0.391,0.427],['cart',0.553,0.738],['gap',0.738,0.751]], breaks:[[0.631,0.641,1],[0.696,0.706,-1]], box:[0.106,0.268,0.495,0.588,0.823], pads:[[0.05,3],[0.297,0],[0.461,0],[0.851,0],[0.95,-2]],
-    enemy:'trolley', enemyName:'暴走トロッコ', walker:'mole', cross:[0.347,0.922] }
+    zones:[['mine',0.142,0.214],['mine',0.391,0.427],['cart',0.553,0.738],['gap',0.738,0.751]], breaks:[[0.631,0.641,1],[0.696,0.706,-1]], box:[0.106,0.268,0.495,0.588,0.823], pads:[[0.05,3],[0.297,0],[0.461,0],[0.775,0],[0.95,-2]],
+    enemy:'trolley', enemyName:'暴走トロッコ', walker:'mole', cross:[0.347,0.922], cuts:[[.843,.94,-1,-1,1,.8,0]] }
 ];
 const ICON = {
   dash:'<svg viewBox="0 0 60 60"><path d="M30 3c12 9 14 22 11 36H19C16 25 18 12 30 3z" fill="#f0383f"/><circle cx="30" cy="22" r="6" fill="#fff"/><path d="M19 30L9 44l11-3zM41 30l10 14-11-3z" fill="#fff"/><path d="M22 42h16l-8 16z" fill="#ffd21f"/></svg>',
@@ -533,7 +539,20 @@ const wingOf = memo(c0 => { const c = { kart: [].concat(c0.kart)[0] };
   for (const s of [1, -1]) { tri(nose, [s*2.1, 4.1, .2], tail, c.kart); tri([s*2.1, 4.1, .2], [s*4.3, 3.6, -1.9], tail, '#ffffff'); tri([.05*s, 4.5, 1], [.05*s, 1.6, .2], [.16*s, 4.5, 1], '#23263a'); }
   return rawGeo(P, N, C);
 });
-function makeKart(ci, [paint, wheel, deco] = [0, 0, 0]) {
+// ガチャのグライダー。滑空するときに頭の上で開く。三角の面 [点, 点, 点, 色] と、部品の列から作る
+const sheet = tris => { const P = [], N = [], C = []; for (const [a, b, d, color] of tris) { const k = col(color); for (const t of [[a, b, d], [a, d, b]]) for (const v of t) { P.push(...v); N.push(0, .9, -.4); C.push(k.r, k.g, k.b); } } return rawGeo(P, N, C); };
+const both2 = fn => [1, -1].flatMap(fn), poles = (c, y = 4.3) => both2(s => [[[.9*s,y,.2],[.12*s,1.7,.1],[1.02*s,y,.2],c], [[.9*s,y,-.6],[.12*s,1.7,-.3],[1.02*s,y,-.6],c]]);
+const RAINBOW = ['#f0383f', '#ff8a1c', '#ffd21f', '#35b94a', '#1677d8', '#a04fe0'];
+const gliderGeos = [null,
+  sheet([...both2(s => [[[0,4.4,3],[s*3.3,4.9,-2],[s*.45,4.5,-2],'#ffffff'], [[0,4.4,3],[s*.45,4.5,-2],[0,3.5,-2],'#cfd8ea'], [[s*1.2,4.58,-.5],[s*1.9,4.72,-1.3],[s*1.0,4.62,-1.3],'#f0383f']]), ...poles('#8d93ab')]),
+  sheet([...both2(s => [0,1,2,3,4].flatMap(n => { const w = [0,1.5,2.1,1.9,1.1,0], z = n => 3 - n * 1.15, y = n => 4.6 + Math.sin(n * .6) * .25; return [[[0,y(n),z(n)],[s*w[n],y(n)-.5,z(n)],[s*w[n+1],y(n+1)-.5,z(n+1)], n % 2 ? '#4fc24a' : '#35a83c'], [[0,y(n),z(n)],[s*w[n+1],y(n+1)-.5,z(n+1)],[0,y(n+1),z(n+1)], n % 2 ? '#62d35a' : '#46b84a']]; })), [[.1,4.72,3],[-.1,4.72,3],[0,4.9,-3.6],'#e6ffb8'], ...poles('#2c7d34')]),
+  sheet([...Array.from({ length: 10 }, (_, n) => { const q = k => { const a = k * Math.PI / 5; return [Math.sin(a) * 3, 3.9, Math.cos(a) * 3]; }; return [[0,5.5,0], q(n), q(n+1), n % 2 ? '#ffffff' : '#ff5a7a']; }), [[.07,5.9,0],[-.07,5.9,0],[.07,1.7,0],'#8a5a33'], [[-.07,5.9,0],[-.07,1.7,0],[.07,1.7,0],'#8a5a33']]),
+  sheet([...both2(s => [[[0,4.7,2.6],[s*2.7,4.3,.3],[0,4.9,.3], s > 0 ? '#f0383f' : '#ffd21f'], [[0,4.9,.3],[s*2.7,4.3,.3],[0,4.4,-3], s > 0 ? '#ffd21f' : '#1677d8']]), ...[0,1,2].flatMap(n => both2(s => [[[0,4.2-n*.25,-3.3-n*.9],[s*.5,4.35-n*.25,-3.0-n*.9],[s*.5,4.05-n*.25,-3.6-n*.9], RAINBOW[n*2]]])), ...poles('#8a5a33')]),
+  sheet([...both2(s => [[[s*.15,4.3,1],[s*3.4,5.3,2.2],[s*3.3,4.8,-.2],'#ff8a1c'], [[s*.15,4.3,1],[s*3.3,4.8,-.2],[s*.15,4.3,-.6],'#ffb43a'], [[s*.15,4.3,-.3],[s*2.8,4.7,-.5],[s*1.9,4.5,-2.7],'#ff6fa5'], [[s*.15,4.3,-.3],[s*1.9,4.5,-2.7],[s*.15,4.3,-1.5],'#ffa3c8'], [[s*2.4,5.06,1.5],[s*3,5.2,1.6],[s*2.7,5.0,.8],'#ffffff'], [[s*.05,4.4,1.3],[s*.7,5.2,2.3],[s*.15,4.4,1.2],'#23263a'], [[0,4.5,1.6],[s*.22,4.3,.2],[0,4.5,-1.8],'#23263a']]), ...poles('#23263a')]),
+  sheet([...both2(s => [[[0,4.4,1],[s*1.9,5.3,1.5],[s*1.4,4.4,-1.6],'#7a2fd0'], [[0,4.4,1],[s*1.4,4.4,-1.6],[0,4.3,-1.2],'#5d1fa8'], [[s*1.9,5.3,1.5],[s*4.3,4.9,.6],[s*3.1,4.3,-1.7],'#8f45e6'], [[s*1.9,5.3,1.5],[s*3.1,4.3,-1.7],[s*1.4,4.4,-1.6],'#7a2fd0'], [[s*1.75,5.35,1.5],[s*4.5,5.0,.6],[s*1.9,5.4,1.75],'#ffc21a'], [[s*1.9,5.3,1.4],[s*2,6,1.8],[s*2.1,5.3,1.6],'#ffe9a8']]), ...poles('#ffc21a')]),
+  sheet([...both2(s => RAINBOW.flatMap((c, n) => { const e = k => [s*(4.4-k*.35), 5.3-k*.14, 1.6-k*.72], b = k => [s*.1, 4.5, 1.9-k*.5]; return [[b(n), e(n), e(n+1), c], [b(n), e(n+1), b(n+1), c]]; })), ...poles('#ffffff')])
+];
+function makeKart(ci, [paint, wheel, deco, glider] = [0, 0, 0, 0]) {
   const root = new THREE.Group(), tilt = new THREE.Group();
   root.add(tilt); root.rotation.order = 'YXZ'; tilt.rotation.order = 'YXZ';
   const body = new THREE.Mesh(bodyOf(ci, paint), vmat);
@@ -546,7 +565,7 @@ function makeKart(ci, [paint, wheel, deco] = [0, 0, 0]) {
   const bubble = new THREE.Mesh(BALL, new THREE.MeshLambertMaterial({ color:'#5fdcff', transparent:true, opacity:.38, emissive:'#1b7fb0', depthWrite:false }));
   bubble.scale.setScalar(2.5); bubble.position.y = 1.4; bubble.visible = false; root.add(bubble);
   // 滑空するときに開く三角のつばさ
-  const wing = new THREE.Mesh(wingOf(ci, paint), vmat); wing.castShadow = true; wing.visible = false; tilt.add(wing);
+  const wing = new THREE.Mesh(gliderGeos[glider || 0] || wingOf(ci, paint), vmat); wing.castShadow = true; wing.visible = false; tilt.add(wing);
   const rocket = new THREE.Mesh(rocketGeo, vmat); rocket.castShadow = true; rocket.visible = false; tilt.add(rocket);
   const sleep = new THREE.Mesh(cloudGeo, vmat); sleep.position.y = 4; sleep.visible = false; root.add(sleep);
   const cart = new THREE.Mesh(cartGeo, vmat); cart.castShadow = true; cart.visible = false; tilt.add(cart);
@@ -562,6 +581,23 @@ const GRID = 200, SIZE = 600; // 地面の細かさと広さ
 function canvasTex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+}
+function makeCut(t, [fa, fb, sa, sb, hk, ro, ri = ro]) {
+  const s = t.p, n = t.n, ai = Math.round(fa * n), bi = Math.round(fb * n), end = (i, q) => ({ x: s[i].x - t.tz[i] * q * (W - 4), y: s[i].y, z: s[i].z + t.tx[i] * q * (W - 4) }), P = end(ai, sa), Q = end(bi, sb);
+  const h = Math.hypot(P.x - Q.x, P.z - Q.z) * hk, ya = Math.atan2(t.tx[ai], t.tz[ai]) - sa * ri, yb = Math.atan2(t.tx[bi], t.tz[bi]) + sb * ro;
+  const raw = Array.from({ length: 401 }, (_, j) => { const u = j / 400, u2 = u * u, u3 = u2 * u, h0 = 2*u3 - 3*u2 + 1, h1 = u3 - 2*u2 + u, h2 = 3*u2 - 2*u3, h3 = u3 - u2; return new THREE.Vector3(h0*P.x + h1*Math.sin(ya)*h + h2*Q.x + h3*Math.sin(yb)*h, P.y + (Q.y - P.y) * h2, h0*P.z + h1*Math.cos(ya)*h + h2*Q.z + h3*Math.cos(yb)*h); });
+  const len = [0]; for (let j = 1; j < 401; j++) len.push(len[j-1] + Math.hypot(raw[j].x - raw[j-1].x, raw[j].z - raw[j-1].z));
+  const N = Math.round(len[400] / 2), c = { s: sa, p: [], tx: [], tz: [], mi: [], ml: [], gap: len[400] / N, n: N + 1 };
+  for (let j = 0, k = 0; j <= N; j++) { const l = j * c.gap; while (k < 399 && len[k+1] < l) k++; c.p.push(raw[k].clone().lerp(raw[k+1], clamp((l - len[k]) / (len[k+1] - len[k]), 0, 1))); }
+  for (let j = 0; j <= N; j++) {
+    const a = c.p[Math.max(0, j-1)], b = c.p[Math.min(N, j+1)], l = Math.hypot(b.x - a.x, b.z - a.z); c.tx.push((b.x - a.x) / l); c.tz.push((b.z - a.z) / l);
+    let m = 0, bd = 1e9; const o = j < N / 2 ? ai : bi; for (let i = o - 45; i <= o + 45; i++) { const q = s[(i + n) % n], d = Math.hypot(q.x - c.p[j].x, q.z - c.p[j].z); if (d < bd) { bd = d; m = (i + n) % n; } }
+    c.mi.push(m); c.ml.push(bd); c.p[j].y = mix(s[m].y, c.p[j].y, smooth(W, W + 15, bd));   // 出入り口では、道の高さにそろえる
+  }
+  c.w = c.p.map(() => CUT_W); c.j0 = c.ml.findIndex(d => d > W + 1); c.j1 = N; while (c.ml[c.j1] <= W + 1) c.j1--;
+  c.i0 = c.mi[c.j0]; c.i1 = c.mi[c.j1]; c.per = (c.i1 - c.i0) / (c.j1 - c.j0); c.w = c.p.map((_, j) => CUT_W + 8 * (1 - smooth(1, 18, j - c.j0)) + 3 * (1 - smooth(0, 11, c.j1 - j)));   // w = 幅の半分。出入り口は広くする
+    // 近道の1点ぶんが、本道の何点ぶんにあたるか
+  return c;
 }
 function makeTrack(co) {
   // 点をなめらかにつなぎ、約2mおきの点(サンプル)に分ける
@@ -586,6 +622,7 @@ function makeTrack(co) {
   // 壁までの距離。トンネル・スライダー・土管は道幅までせまくし、その手前から少しずつ細くする
   t.lim = Array.from(s, (_, i) => { let v = LIM; for (let d = -18; d <= 18; d++) if (t.zone[(i + d + n) % n] > 5) v = Math.min(v, W + 1 + Math.abs(d) * .4); return v; });
   t.bank = Array.from(s, (_, i) => { let v = 0; for (let d = -4; d <= 4; d++) if (t.zone[(i + d + n) % n] === 7) v++; return v / 9; });   // スライダーのふちの高さ
+  t.cuts = (co.cuts || []).map(c => makeCut(t, c));
   // 地面の高さ。コースの近くは道に合わせ、遠くは海へ下げる
   const m = GRID + 1, H = t.H = new Float32Array(m * m), Dm = t.D = new Float32Array(m * m);
   if (co.space) { H.fill(-60); return t; }   // 宇宙には地面がない
@@ -604,7 +641,8 @@ function makeTrack(co) {
     const base = co.base ?? -9;
     y = mix(y, mix(base, -24, wet), smooth(38, 78, d));
     y = mix(y, mix(base, -24, wet), smooth(.35, .7, low));   // 橋や谷の下は深くほる
-    H[j * m + i] = y; Dm[j * m + i] = d;
+    let D2 = d; for (const c of t.cuts) { let cd = 1e9, cy = 0; for (const q of c.p) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < cd) { cd = e; cy = q.y; } } cd = Math.sqrt(cd); y = mix(y, cy - .6, (1 - smooth(CUT_W + 3, CUT_W + 17, cd)) * smooth(W + 2, LIM + 3, d)); D2 = Math.min(D2, cd + LIM - 8); }   // 近道の下にも地面を作り、木や建物を置かない
+    H[j * m + i] = y; Dm[j * m + i] = D2;
   }
   return t;
 }
@@ -619,6 +657,11 @@ function at(i, lat, up = 0) {
   const a = i | 0, b = (a + 1) % T.n, f = i - a, p = T.p[a], q = T.p[b];
   return new THREE.Vector3(mix(p.x, q.x, f) - T.tz[a] * lat, mix(p.y, q.y, f) + up, mix(p.z, q.z, f) + T.tx[a] * lat);
 }
+// 近道の上の点。j は近道の点の番号(小数OK)
+function cutAt(c, j, lat = 0, up = 0) { j = clamp(j, 0, c.n - 1.001); const a = j | 0, f = j - a, p = c.p[a], q = c.p[a+1]; return new THREE.Vector3(mix(p.x, q.x, f) - c.tz[a] * lat, mix(p.y, q.y, f) + up, mix(p.z, q.z, f) + c.tx[a] * lat); }
+const cutJ = (c, i) => c.j0 + (i - c.i0) / c.per, nearCut = (v, r) => T.cuts.some(c => c.p.some((p, j) => Math.hypot(p.x - v.x, p.z - v.z) < r + c.w[j] - CUT_W && Math.abs(p.y - v.y) < 5));
+const zoneOf = k => k.cut ? 0 : T.zone[k.i], roadYaw = k => k.cut ? Math.atan2(k.cut.tx[k.cj], k.cut.tz[k.cj]) : yawAt(k.i);
+const spotAt = (k, np, lat) => k.cut ? cutAt(k.cut, cutJ(k.cut, np - k.cbase), lat) : at(np, lat);   // カートの進み具合 np の場所
 const yawAt = i => { i = ((Math.round(i) % T.n) + T.n) % T.n; return Math.atan2(T.tx[i], T.tz[i]); };
 
 // スライダーは左右のふちが高い。中心から lat はなれた所の高さ
@@ -743,7 +786,8 @@ function buildWorld(ci) {
   // フェンス(両面を見せるため、裏表の向きを変えた帯を2枚ずつ)
   const fence = i => (i % 6 < 3 ? co.curb[0] : co.curb[1]);
   for (const s of [-1, 1]) { const o = i => s * (T.lim[i] + .6); const lit = [0, .8, .6];
-    add(ribbon(o, o, -.6, 1.0, fence, lit, noFence)); add(ribbon(o, o, 1.0, -.6, fence, lit, noFence)); }
+    const no = i => noFence(i) || nearCut(at(i, o(i)), CUT_W + 1.2); add(ribbon(o, o, -.6, 1.0, fence, lit, no)); add(ribbon(o, o, 1.0, -.6, fence, lit, no)); }
+  T.cuts.forEach(c => drawCut(c, co, add));
 
   // スタートの線とゲート
   const line = canvasTex(256, 64, q => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { q.fillStyle = (i + j) % 2 ? '#fff' : '#1d2340'; q.fillRect(i * 16, j * 16, 16, 16); } });
@@ -792,7 +836,7 @@ function buildWorld(ci) {
   const am = new THREE.MeshLambertMaterial({ map: arrow, emissive:'#443300' }), ag = new THREE.PlaneGeometry(7, 3.4), agL = ag.clone();
   const auv = agL.attributes.uv; for (let i = 0; i < 4; i++) auv.setX(i, 1 - auv.getX(i));
   for (let i = 0, last = -99; i < T.n; i++) {
-    const c = T.cv[i]; if (Math.abs(c) < .022 || i - last < 14 || noFence(i)) continue; last = i;
+    const c = T.cv[i]; if (Math.abs(c) < .022 || i - last < 14 || noFence(i) || nearCut(at(i, -Math.sign(c) * (LIM + 1.4)), CUT_W + 6)) continue; last = i;
     const o = add(c > 0 ? ag : agL, am); o.position.copy(at(i, -Math.sign(c) * (LIM + 1.4), 2.6)); o.lookAt(at(i - 14, 0, 2.6));
   }
   // 雲
@@ -801,7 +845,7 @@ function buildWorld(ci) {
     o.position.set(Math.cos(a) * r, rnd(90, 190), Math.sin(a) * r); o.scale.setScalar(s); o.rotation.y = -a + 1.57;
   }
   if (co.stars && !co.space) for (let i = 0; i < T.n; i += 12) for (const s of [-1, 1]) {
-    if (T.zone[i] === 2) continue; // 夜のコースは道ばたに明かり
+    if (T.zone[i] === 2 || nearCut(at(i, s * (LIM + .6)), CUT_W + 1.5)) continue; // 夜のコースは道ばたに明かり
     const o = add(BALL, new THREE.MeshBasicMaterial({ color: pal[(i / 12 + (s > 0 ? 3 : 0)) % 6] })); o.userData.keep = 1; o.position.copy(at(i, s * (LIM + .6), 1.5)); o.scale.setScalar(.5);
   }
 
@@ -839,6 +883,28 @@ function buildWorld(ci) {
 }
 // コースだけの特別な景色:海の中 / 火山 / オーロラ
 let belts = [], fishes = [], fires = [], flows = [];
+// 近道:でこぼこの細い道。両わきに低いさく、入口に看板を立てる
+function drawCut(c, co, add) {
+  const P = [], N = [], C = [], quad = (a, b, d, e, color, nor = [0, 1, 0]) => { const k = col(color); for (const v of [a, b, d, b, e, d]) { P.push(v.x, v.y, v.z); N.push(...nor); C.push(k.r, k.g, k.b); } };
+  const [c1, c2, c3] = co.space ? ['#3a1f7a', '#4b2a99', '#8d6bff'] : co.flat ? ['#c99a63', '#b98752', '#8f6238'] : co.volcano ? ['#4a3038', '#5a3b42', '#2b1b22'] : co.stars ? ['#a9bbe8', '#bccbf2', '#7f95cf'] : ['#8a6238', '#7a5530', '#5b3d22'], railC = ['#ff8a1c', '#ffffff'], lumps = [];
+  // 道のふち。本道の上にははみ出さないように、本道に近い所では幅をせばめる
+  const far = v => { let b = 1e9; for (const p of T.p) if (Math.abs(p.y - v.y) < 7) b = Math.min(b, Math.hypot(p.x - v.x, p.z - v.z)); return b; }, FL = co.space ? W + 1.6 : LIM + .6;
+  const edge = [-1, 1].map(q => c.p.map((_, j) => { let e = c.w[j] + .5; while (e > -3 && far(cutAt(c, j, q * e)) < W + 1.3) e -= .4; return { e, f: far(cutAt(c, j, q * e)) > FL }; })), fenced = j => c.ml[j] > FL;
+  for (let j = Math.max(0, c.j0 - 1); j <= Math.min(c.j1, c.n - 2); j++) {
+    const v = (l, u) => cutAt(c, j, l, u), w = (l, u) => cutAt(c, j + 1, l, u), [L, R] = edge; if (L[j].e + R[j].e < .3) continue;
+    quad(v(-L[j].e, .03), v(R[j].e, .03), w(-L[j+1].e, .03), w(R[j+1].e, .03), j % 2 ? c1 : c2);
+    for (const q of [-1, 1]) { const S = q < 0 ? L : R, a = q * S[j].e, b = q * S[j+1].e, t = railC[(j >> 1) % 2]; quad(v(a, -1.6), v(a, .03), w(b, -1.6), w(b, .03), c3, [0, .5, .6]); quad(v(a, .03), v(a, -1.6), w(b, .03), w(b, -1.6), c3, [0, .5, .6]);
+      if (S[j].f && S[j+1].f) { quad(v(a, .35), v(a, .95), w(b, .35), w(b, .95), t, [0, .8, .6]); quad(v(a, .95), v(a, .35), w(b, .95), w(b, .35), t, [0, .8, .6]); } }
+    if (fenced(j)) for (let n = 0; n < 2; n++) { const q = cutAt(c, j + n * .5, ((j * 37 + n * 53) % 80) / 10 - 4, .04); lumps.push([LOW, n ? c3 : c2, q.x, q.y, q.z, .5 + (j * 7 + n) % 5 * .12, .16, .5 + (j * 3 + n) % 4 * .12]); }
+    if (j % 7 === 3 && fenced(j) && !co.space) for (const q of [-1, 1]) { const p = v(q * (CUT_W - .6), 0), g = gridAt(T.H, p.x, p.z); if (p.y - g > 2.5) lumps.push([CYL, c3, p.x, (p.y + g) / 2 - 1, p.z, .5, p.y - g, .5]); }
+  }
+  add(rawGeo(P, N, C), vmat, 1); add(bake(lite(lumps)), vmat, 1);
+  // 入口の門
+  const j = c.ml.findIndex(d => d > (co.space ? W + 5 : LIM + 1)), v = cutAt(c, j), y = Math.atan2(c.tx[j], c.tz[j]), X = c.w[j] + 1.1, g = new THREE.Group(); g.position.copy(v); g.rotation.y = y; world.add(g);
+  const tex = canvasTex(512, 160, q => { q.fillStyle = '#1d2340'; q.fillRect(0, 0, 512, 160); q.strokeStyle = '#ffd21f'; q.lineWidth = 12; q.strokeRect(8, 8, 496, 144); q.fillStyle = '#ff8a1c'; for (const x of [30, 410]) for (const e of [0, 34]) { q.beginPath(); q.moveTo(x + e, 40); q.lineTo(x + e + 20, 40); q.lineTo(x + e + 46, 80); q.lineTo(x + e + 20, 120); q.lineTo(x + e, 120); q.lineTo(x + e + 26, 80); q.fill(); }
+    q.fillStyle = '#fff'; q.font = '84px "Mochiy Pop One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('近道', 256, 84); });
+  const post = new THREE.Mesh(bake([-1, 1].flatMap(q => [[CYL, '#ff8a1c', q * X, 4.6, 0, .35, 10.4, .35], [BALL, '#ffd21f', q * X, 10, 0, .6, .6, .6]])), vmat), board = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 3), new THREE.MeshBasicMaterial({ map: tex })); post.castShadow = true; board.position.y = 10.4; board.scale.setScalar(1.25); board.rotation.y = Math.PI; g.add(post, board);
+}
 function scenery(ci, co, add) {
   fishes = []; fires = []; flows = [];
   if (co.ruins) ruins(co, add);
@@ -931,8 +997,8 @@ function ruins(co, add) {
   if (rope.length) add(bake(rope), vmat, 2);
   for (const [a, b] of spans('bridge')) for (const q of [-1, 1]) add(ribbon(q * (W + 1.5), q * (W + 1.5), 1.9, 2.2, () => '#c9a86a', [0, 1, 0], i => i < a || i >= b), new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }));
   // 道ばたの石像とくずれた柱
-  for (const [f, q] of [[.075, -1], [.075, 1], [.36, 1], [.60, -1], [.88, -1], [.88, 1]]) { const i = Math.round(f * T.n), v = at(i, q * (LIM + 7)); parts.push(...idol(v.x, gridAt(T.H, v.x, v.z), v.z, 1.3, yawAt(i) - q * PI2)); }
-  for (let n = 0; n < 34; n++) { const i = Math.round(n / 34 * T.n), q = n % 2 ? 1 : -1, v = at(i, q * (LIM + 5 + n % 3 * 2)), y = gridAt(T.H, v.x, v.z), h = 2 + n % 4 * 1.8; if (T.zone[i] || y < 1.5) continue; parts.push([CYL,'#a3a888',v.x,y+h/2,v.z,1.1,h,1.1], [CYL,'#7f876c',v.x,y+.3,v.z,1.6,.8,1.6]); if (n % 3 === 0) parts.push([BOX,'#b4b898',v.x,y+h+.4,v.z,3,.8,3,0,n]); }
+  for (const [f, q] of [[.075, -1], [.075, 1], [.36, 1], [.60, -1], [.88, -1], [.88, 1]]) { const i = Math.round(f * T.n), v = at(i, q * (LIM + 7)); if (nearCut(v, 13)) continue; parts.push(...idol(v.x, gridAt(T.H, v.x, v.z), v.z, 1.3, yawAt(i) - q * PI2)); }
+  for (let n = 0; n < 34; n++) { const i = Math.round(n / 34 * T.n), q = n % 2 ? 1 : -1, v = at(i, q * (LIM + 5 + n % 3 * 2)), y = gridAt(T.H, v.x, v.z), h = 2 + n % 4 * 1.8; if (T.zone[i] || y < 1.5 || nearCut(v, 9)) continue; parts.push([CYL,'#a3a888',v.x,y+h/2,v.z,1.1,h,1.1], [CYL,'#7f876c',v.x,y+.3,v.z,1.6,.8,1.6]); if (n % 3 === 0) parts.push([BOX,'#b4b898',v.x,y+h+.4,v.z,3,.8,3,0,n]); }
   add(bake(parts), vmat, 2); add(bake(lights), new THREE.MeshBasicMaterial({ vertexColors:true }));
 }
 // クリスタル鉱山:坑道、大空洞、トロッコの線路、立坑やぐら
@@ -958,14 +1024,14 @@ function mine(co, add) {
   }
   // 大空洞:外からは岩山、中からはドームの天井に見える。道が通る所には穴をあける
   const [cx, cz, cr, ch] = co.cave, SEG = 56, RING = 13, pt = (a, e) => { a = (a + SEG) % SEG; const t = a / SEG * Math.PI * 2, u = e / RING * PI2, k = 1 + (Math.sin(a * 1.7 + e * 2.3) + Math.sin(a * .9 - e * 1.1)) * .035 * (e < RING ? 1 : 0); return [cx + Math.cos(t) * Math.cos(u) * cr * k, -5 + Math.sin(u) * (ch + 5) * k, cz + Math.sin(t) * Math.cos(u) * cr * k]; }, P = [], C = [];
-  const road = T.p.filter(p => Math.hypot(p.x - cx, p.z - cz) < cr + 30);
+  const road = [...T.p, ...T.cuts.flatMap(c => c.p)].filter(p => Math.hypot(p.x - cx, p.z - cz) < cr + 30);
   for (let e = 0; e < RING; e++) for (let a = 0; a < SEG; a++) for (const tri of [[[a, e], [a, e + 1], [a + 1, e]], [[a + 1, e], [a, e + 1], [a + 1, e + 1]]]) {
     const v = tri.map(q => pt(...q)), m = [0, 1, 2].map(k => (v[0][k] + v[1][k] + v[2][k]) / 3); if (road.some(p => Math.hypot(p.x - m[0], p.z - m[2]) < R + 5 && m[1] < p.y + 18)) continue;
     const c = col(['#9a6638', '#8a5a33', '#a87444', '#7d5030'][(a * 3 + e * 5) % 4]); for (const q of v) { P.push(...q); C.push(c.r, c.g, c.b); }
   }
   const dome = new THREE.BufferGeometry(); dome.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); dome.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); dome.computeVertexNormals(); add(dome, new THREE.MeshLambertMaterial({ vertexColors:true, side: dbl }));
   // 空洞の中:巨大クリスタルと、天井の光る石
-  const mid = [cx, gridAt(T.H, cx, cz) - 1, cz]; lights.push(...crystal(...mid, 8, '#4fe0ff'), ...crystal(mid[0] + 13, gridAt(T.H, mid[0] + 13, cz + 6) - 1, cz + 6, 4.5, '#c77dff'), ...crystal(mid[0] - 13, gridAt(T.H, mid[0] - 13, cz - 3) - 1, cz - 3, 4.5, '#ff7ad1'));
+  for (const [dx, dz, k, c] of [[0, 0, 8, '#4fe0ff'], [13, 6, 4.5, '#c77dff'], [-13, -3, 4.5, '#ff7ad1']]) { let x = cx + dx, z = cz + dz, n = 0; while (n++ < 40 && T.cuts.some(q => q.p.some(p => Math.hypot(p.x - x, p.z - z) < CUT_W + 6 + k * 1.2))) { const p = T.cuts[0].p[T.cuts[0].n >> 1], l = Math.hypot(x - p.x, z - p.z) || 1; x += (x - p.x) / l; z += (z - p.z) / l; } lights.push(...crystal(x, gridAt(T.H, x, z) - 1, z, k, c)); }
   for (let n = 0, put = 0; n < 400 && put < 26; n++) { const a = Math.random() * 7, d = rnd(20, cr - 9), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (gridAt(T.D, x, z) < LIM + 3) continue; lights.push(...crystal(x, gridAt(T.H, x, z) - .4, z, rnd(1.4, 3.4), jewel[put++ % 4])); }
   for (let n = 0; n < 90; n++) { const [x, y, z] = pt(n * 7.3 % SEG, 3 + n % 10); if (y > 20) lights.push([LOW, jewel[n % 4], cx + (x - cx) * .965, y * .965, cz + (z - cz) * .965, .8, .8, .8]); }
   // トロッコの線路:3本のレール、まくら木、木の足場。切れている線路の手前は赤くする
@@ -999,7 +1065,7 @@ function space(co, add) {
   const dbl = THREE.DoubleSide, hue = (h, l = .6) => '#' + new THREE.Color().setHSL(((h % 1) + 1) % 1, 1, l).getHexString(), gap = i => T.zone[i] === 2;
   add(ribbon(-W - 1.3, W + 1.3, -2.2, -2.2, i => hue(i / 90, .42), [0, -1, 0], gap), new THREE.MeshBasicMaterial({ vertexColors:true, side: dbl }));
   for (const q of [-1, 1]) {   // ガードレール
-    const o = q * (W + 1.6), skip = i => T.zone[i] !== 10;
+    const o = q * (W + 1.6), skip = i => T.zone[i] !== 10 || nearCut(at(i, o), CUT_W + .8);
     add(ribbon(o, o, .75, 1.35, i => hue(i / 40 + (q > 0 ? .5 : 0)), null, skip), new THREE.MeshBasicMaterial({ vertexColors:true, side: dbl }));
     add(ribbon(o, o, .1, .75, () => '#d8c4ff', null, skip), new THREE.MeshBasicMaterial({ vertexColors:true, side: dbl, transparent:true, opacity:.35, depthWrite:false }));
   }
@@ -1018,7 +1084,7 @@ function space(co, add) {
     [[roundBox(5, 9.4, .9, .35),D,0,0,0], [BOX,'#8ad8ff',0,.2,.5,4.2,7.6,.1], [BALL,'#ff4f7a',-.55,1.1,.7,.95,.95,.3], [BALL,'#ff4f7a',.55,1.1,.7,.95,.95,.3], [CONE,'#ff4f7a',0,-.1,.7,1.42,2,.3,PI], [BOX,w,0,-2.3,.6,3,.5,.1]],
     [[BALL,'#ff4f9a',-1.7,1,0,2.4,2.4,1.5], [BALL,'#ff4f9a',1.7,1,0,2.4,2.4,1.5], [CONE,'#ff4f9a',0,-2,0,3.9,5,1.45,PI], [BALL,w,-2.2,1.9,1.2,.6,.5,.3]]
   ].map(p => bake(p));
-  for (let n = 0; n < 26; n++) { const i = Math.round((n + .5) / 26 * T.n), q = n % 2 ? 1 : -1, v = at(i, q * (34 + n % 3 * 9), 2 + n % 5 * 4); if (T.p.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 27 && Math.abs(p.y - v.y) < 20)) continue; const o = add(toys[n % 5], vmat); o.position.copy(v); o.rotation.y = yawAt(i) + Math.PI + q * .5; o.rotation.z = q * .2; o.scale.setScalar(1.25); o.userData.y = v.y; spinners.push(o); }
+  for (let n = 0; n < 26; n++) { const i = Math.round((n + .5) / 26 * T.n), q = n % 2 ? 1 : -1, v = at(i, q * (34 + n % 3 * 9), 2 + n % 5 * 4); if (T.p.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 27 && Math.abs(p.y - v.y) < 20) || T.cuts.some(c => c.p.some(p => Math.hypot(p.x - v.x, p.z - v.z) < 22 && Math.abs(p.y - v.y) < 20))) continue; const o = add(toys[n % 5], vmat); o.position.copy(v); o.rotation.y = yawAt(i) + Math.PI + q * .5; o.rotation.z = q * .2; o.scale.setScalar(1.25); o.userData.y = v.y; spinners.push(o); }
   // 頭の上のネオンのアーチと看板
   const arc = new THREE.TorusGeometry(W + 4, .5, 8, 30, PI), neon = [];
   for (const f of co.arches) for (let n = 0; n < 5; n++) { const i = Math.round(f * T.n) + n * 5, v = at(i, 0, -1); neon.push([arc, hue(n / 5), v.x, v.y, v.z, 1, 1, 1, 0, yawAt(i)]); }
@@ -1205,7 +1271,7 @@ function moveHazards(dt) {
   }
 }
 function hitHazards(k) {
-  if (k.rocket > 0) return;
+  if (k.rocket > 0 || k.cut) return;
   for (const h of hazards) {
     const r = h.r * (k.me && sel.lv === 0 ? .8 : 1);   // 「ゆっくり」では当たりにくくする
     if (!h.on || h.gone > 0 || h.y > 2.4 || k.h > h.top || Math.abs(h.lat - k.lat) > r) continue;
@@ -1299,6 +1365,9 @@ const SFX = {
   cloud: () => { seq([84, 79, 76, 72, 67], .16, .45, 'sine', .2); noise(1, 600, 250, .2); },
   slide: () => { noise(1.3, 700, 2600, .5, 0, seOut, .6); seq([74, 78, 81, 86], .06, .25, 'triangle', .18); },
   clack: () => { noise(.05, 2600, 1500, .28); tone(210, .05, 'square', .05, 120); },
+  wind: () => noise(.5, 700, 1800, .16),
+  draft: () => { noise(.6, 600, 4200, .4); tone(300, .35, 'triangle', .2, 900); },
+  cut: () => { noise(.3, 300, 900, .4); seq([76, 81, 88], .07, .2, 'square', .1); },
   guard: () => { tone(420, .1, 'triangle', .2, 640); },
   block: () => { noise(.25, 1800, 500, .5); seq([79, 86], .05, .16, 'square', .1); },
   pipe: () => { noise(1, 160, 700, .7, 0, seOut, 2); seq([50, 57, 62, 69], .09, .35, 'triangle', .25); },
@@ -1452,6 +1521,7 @@ function startDash() { if (G.mode === 'count' && !NET.hold && G.t > 0 && G.t < .
 
 // カートがコースのどこにいるかを、前回の位置の近くから探す
 function locate(k) {
+  if (k.cut) return locateCut(k);
   let bi = k.i, bd = 1e9;
   for (let d = -8; d <= 12; d++) { const i = (k.i + d + T.n) % T.n, p = T.p[i], q = (p.x - k.x) ** 2 + (p.z - k.z) ** 2; if (q < bd) { bd = q; bi = i; } }
   let d = bi - k.i; if (d > T.n / 2) d -= T.n; if (d < -T.n / 2) d += T.n;
@@ -1459,6 +1529,29 @@ function locate(k) {
   const p = T.p[bi], dx = k.x - p.x, dz = k.z - p.z;
   k.f = clamp((dx * T.tx[bi] + dz * T.tz[bi]) / T.gap, -.6, .6);
   k.lat = -dx * T.tz[bi] + dz * T.tx[bi]; k.prog = k.whole + k.f;
+}
+// 近道の上にいるときの位置。進み具合(prog)は、本道の入口から出口までにわりあてる
+const mainLat = (k, m) => -(k.x - T.p[m].x) * T.tz[m] + (k.z - T.p[m].z) * T.tx[m];
+function locateCut(k) {
+  const c = k.cut; let bj = k.cj, bd = 1e9;
+  for (let j = Math.max(0, k.cj - 8); j <= Math.min(c.n - 1, k.cj + 10); j++) { const q = (c.p[j].x - k.x) ** 2 + (c.p[j].z - k.z) ** 2; if (q < bd) { bd = q; bj = j; } }
+  const dx = k.x - c.p[bj].x, dz = k.z - c.p[bj].z, f = clamp((dx * c.tx[bj] + dz * c.tz[bj]) / c.gap, -.6, .6), lat = -dx * c.tz[bj] + dz * c.tx[bj], m = c.mi[bj], side = Math.abs(mainLat(k, m));
+  k.cj = bj; k.cf = f; k.prog = k.cbase + c.i0 + (bj + f - c.j0) * c.per; k.whole = Math.round(k.prog); k.i = (k.whole % T.n + T.n) % T.n; k.f = k.prog - k.whole; k.lat = lat;
+  // 出口に着いたか、入口のそばで本道へもどったら、本道の位置にもどす
+  if (bj >= c.n - 2 || ((bj > c.j1 - 12 || bj < c.j0 + 16) && side < W - 1) || bj < c.j0 - 4 || (Math.abs(lat) > c.w[bj] && (bj < c.j0 + 14 || bj > c.j1 - 14) && side < T.lim[m] - 1.2)) { k.whole = k.cbase + m; k.i = m; leaveCut(k); locate(k); }
+}
+function leaveCut(k) { k.cut = null; k.cutN = 0; }
+function setCut(k, n, j) { k.cut = T.cuts[n]; k.cutN = n + 1; k.cj = j; k.cbase = k.whole - k.i; k.drift = 0; k.charge = 0; }
+// 道のはしから近道の入口に入ったか。近道の方へ向いているときだけ入る
+function enterCut(k) {
+  if (k.cut || k.h > 3 || (k.auto && k.plan !== 1)) return;
+  T.cuts.forEach((c, n) => {
+    if (k.cut || k.i - c.i0 < -16 || k.i - c.i0 > 24 || k.lat * c.s < (T.zone[k.i] === 10 ? W - .6 : W + 1)) return;
+    let bj = 0, bd = 1e9; for (let j = Math.max(0, c.j0 - 6); j < c.j0 + 20; j++) { const d = (c.p[j].x - k.x) ** 2 + (c.p[j].z - k.z) ** 2; if (d < bd) { bd = d; bj = j; } }
+    const yaw = Math.atan2(c.tx[bj], c.tz[bj]), d = Math.abs(wrap(k.dir - yaw)); if (bj < c.j0 - 3 || Math.sqrt(bd) > c.w[bj] + .8 || d > 1.2 || d > Math.abs(wrap(k.dir - yawAt(k.i))) + .1) return;
+    setCut(k, n, bj); locate(k); if (k.cut && k.boost > 0 && k.pow > .25) { k.pow = .5; k.boost = Math.max(k.boost, 1.4); }   // ダッシュで入ると、出口まで勢いがもつ
+    if (k.me && k.cut) { if (k.boost > 0 && k.pow > .25) { SFX.cut(); hint('近道!'); } else hint('でこぼこ道だ! ダッシュで走りぬけよう'); }
+  });
 }
 // 変更: pow = 最高速が何割上がるか(アイテムやダッシュ板は .36、ドリフトは弱め)
 const DRIFT_POW = .15;
@@ -1499,7 +1592,7 @@ function useItem(k) {
   if (!k.item || k.roll > 0 || k.spin > 0 || k.fall > 0 || k.rocket > 0 || G.mode !== 'race' || G.paused || (k.me && k.auto)) return;
   const it = k.item.replace('3', ''), first = order[0] === k;
   if (first && (it === 'hunter' || it === 'cloud')) { if (k.me) { SFX.bump(); hint('1位のときは使えません'); } return; }
-  if (it === 'dash') { boost(k, 1.3); k.dodge = DODGE; }
+  if (it === 'dash') { boost(k, 1.3); k.dodge = DODGE; if (k.cut && k.pow < .5) { k.pow = .5; k.boost = 1.4; if (k.me) SFX.cut(); } }
   if (it === 'coin') { addCoin(k, 2); if (k.me) SFX.coin(); }
   if (it === 'rocket') { k.rocket = ROCKET_TIME; k.slow = 0; k.drift = 0; k.charge = 0; k.glide = k.jump = false; if (near(k)) SFX.rocket(); }
   if (it === 'cloud') { sleepAll(k); tell({ k:'cloud', o: k.n }); }
@@ -1531,11 +1624,41 @@ function touchGuard(q) {
   for (const p of karts) if (p !== q && p.guard && Math.abs(p.y - q.y) < 2 && Math.hypot(p.x - Math.sin(p.head) * 3 - q.x, p.z - Math.cos(p.head) * 3 - q.z) < 1.9) { hurt(q); if (p.remote) tell({ k:'guard', o: p.n }); useGuard(p); return; }
 }
 function cpuItem(k, dt, sharp) {
-  if (k.item && k.roll <= 0 && !k.me) { k.think -= dt; if (k.think <= 0) { if (!(k.item.startsWith('ball') && order[0] === k) && !(k.item.startsWith('dash') && sharp > .025)) useItem(k); k.think = rnd(.8, 3); } }
+  if (k.item && k.roll <= 0 && !k.me) { k.think -= dt; if (k.think <= 0) { if (!(k.item.startsWith('ball') && order[0] === k) && !(k.item.startsWith('dash') && (sharp > .025 || (cpuP().cut > .6 && T.cuts.some(c => (c.i0 - k.i + T.n) % T.n < T.n * .3))))) useItem(k); k.think = rnd(.8, 3); } }
 }
 
+// ライバルの近道:ダッシュを持っていたら、強さに応じた確率で近道をねらう
+function thinkCut(k, dt) {
+  const inp = k.inp, look = 3 + k.speed * .08; let c = k.cut, j = 0;
+  if (c) j = k.cj + look;
+  else {
+    c = T.cuts.find(c => c.i0 - k.i > -18 && c.i0 - k.i < 40); if (!c) { k.plan = 0; return false; }
+    if (!k.plan && c.i0 - k.i < 0) return false;
+    if (!k.plan) k.plan = k.item && k.item.startsWith('dash') && k.roll <= 0 && !k.done && Math.random() < cpuP().cut ? 1 : 2;
+    if (k.plan === 2 || !k.item || (k.spin > 0)) { if (!(k.plan === 1 && k.boost > .3)) { k.plan = 2; return false; } }
+    j = c.j0 - (c.i0 - k.i) + look; if (c.i0 - k.i < -1 && k.item && k.boost < .2) useItem(k);
+  }
+  let g = cutAt(c, Math.max(0, j));
+  if (j < 0) { g.x += c.tx[0] * j * c.gap; g.z += c.tz[0] * j * c.gap; const m = ((Math.round(k.i + look) % T.n) + T.n) % T.n; if ((-(g.x - T.p[m].x) * T.tz[m] + (g.z - T.p[m].z) * T.tx[m]) * c.s < 4 - W) g = at(k.i + look, -c.s * (W - 4)); }   // 反対がわから大きく回りこんで、まっすぐ入る
+  const diff = wrap(k.head - Math.atan2(g.x - k.x, g.z - k.z));
+  inp.steer = clamp(diff * 3, -1, 1); inp.drift = 0; inp.up = 1; inp.down = 0; k.vis = 0;
+  if (k.cut && k.item && k.item.startsWith('dash') && k.boost < .1) useItem(k);
+  return true;
+}
+// 風よけ(スリップストリーム):前の相手のすぐ後ろに少しの間つくと、ぬけ出すときに加速する
+function stepDraft(k, dt) {
+  k.draftWait = Math.max(0, (k.draftWait || 0) - dt); let on = false;
+  if (k.draftWait <= 0 && k.speed > 22 && k.h <= .5 && k.spin <= 0 && k.fall <= 0 && !(k.rocket > 0) && !k.done && k.boost <= 0 && (!k.auto || cpuP().guard)) for (const q of karts) {
+    if (q === k || q.fall > 0 || q.speed < 20) continue; const dx = q.x - k.x, dz = q.z - k.z, sx = Math.sin(k.dir), sz = Math.cos(k.dir), go = dx * sx + dz * sz, side = Math.abs(dx * sz - dz * sx);
+    if (go > 2.2 && go < 17 && side < 1.9 && Math.abs(q.y - k.y) < 4 && Math.cos(q.dir - k.dir) > .8) { on = true; break; }
+  }
+  const before = k.draft || 0; k.draft = on ? before + dt : Math.max(0, before - dt * 2);
+  if (k.me && before < .25 && k.draft >= .25) SFX.wind();
+  if (k.draft >= DRAFT_TIME) { k.draft = 0; k.draftWait = 2.5; k.pow = .22; k.boost = 1.1; if (k.me) { SFX.draft(); hint('風に乗って加速!'); } }
+}
 // ライバルの運転
 function think(k, dt) {
+  if (thinkCut(k, dt)) return;
   const inp = k.inp, look = Math.round(5 + k.speed * .17), T2 = k.i + look;
   k.laneWait -= dt;
   if (k.laneWait <= 0) { k.laneWait = rnd(1.5, 3.5); k.lane = rnd(-W * .6, W * .6); }
@@ -1567,7 +1690,7 @@ function stepFall(k, dt) {
   let i = k.i, add = 0; while (T.zone[i] === 2 && add < 200) { i = (i + 1) % T.n; add++; } if (add) { i = (i + 5) % T.n; add += 5; }
   const p = at(i, 0); k.fall = 0; k.whole += add; k.i = i; k.x = p.x; k.z = p.z; k.head = k.dir = yawAt(i); k.speed = 0; k.h = 3; k.vh = 0; k.spin = 0; k.safe = 2.5; k.steer = 0; k.turnW = 0; locate(k); k.gy = groundY(k); k.y = k.gy + 3; if (k.me) camYaw = null;
 }
-function groundY(k) { const z = T.zone[k.i]; if (z === 1 || z === 2 || z > 4) return at(k.i + k.f, 0).y + bankAt(k.i + k.f, k.lat); return mix(at(k.i + k.f, 0).y, gridAt(T.H, k.x, k.z) + .1, smooth(W + .6, W + 2.6, Math.abs(k.lat))); }
+function groundY(k) { if (k.cut) return cutAt(k.cut, k.cj + k.cf).y; const z = T.zone[k.i]; if (z === 1 || z === 2 || z > 4) return at(k.i + k.f, 0).y + bankAt(k.i + k.f, k.lat); return mix(at(k.i + k.f, 0).y, gridAt(T.H, k.x, k.z) + .1, smooth(W + .6, W + 2.6, Math.abs(k.lat))); }
 // 光る輪:続けてくぐるほどコンボが増え、加速が長くなる
 function ringHit(k, p) {
   k.combo = k.ring && (p.n === k.ring + 1 || (k.ring === rings.length && p.n === 1)) ? (k.combo || 0) + 1 : 1; k.ring = p.n; const c = Math.min(k.combo, 8);
@@ -1577,6 +1700,7 @@ function ringHit(k, p) {
 }
 // 箱とコインを取る
 function collect(k) {
+  if (k.cut) return;
   for (const b of boxes) if (b.wait <= 0 && Math.abs(b.i - k.i) <= 2 && Math.abs(b.lat - k.lat) < 2.1 && k.h < 3) { tell({ k:'box', b: boxes.indexOf(b) }); b.wait = BOX_WAIT; b.o.visible = false; burst(b.o.position, ['#ff5aa5', '#fff27a', '#fff'], 10); if (k.me) SFX.open(); if (!k.item && !k.done) { k.item = pickItem(k); k.count = k.item.endsWith('3') ? 3 : 1; k.roll = ITEM_WAIT; k.wasRoll = true; k.think = rnd(.8, 3.5); } }
   for (const c of coins) if (c.wait <= 0 && Math.abs(c.i - k.i) <= 1 && Math.abs(c.lat - k.lat) < 1.9 && k.h < 3) { c.wait = COIN_WAIT; tell({ k:'coin', b: coins.indexOf(c) }); addCoin(k, 1); if (k.me) { SFX.coin(); puff(k.x, k.y + 2.4, k.z, '#ffe97a', .5, .4); } }
 }
@@ -1592,7 +1716,7 @@ function stepRocket(k, dt) {
   for (const n of ['boost', 'spin', 'safe', 'shield', 'roll']) k[n] = Math.max(0, k[n] - dt);
   if (k.wasRoll && k.roll === 0) k.wasRoll = false;
   k.rocket = Math.max(0, k.rocket - dt); k.steer = 0; k.turnW = 0; k.drift = 0; k.slow = 0; k.wall = 0; k.speed += (k.base * 1.6 - k.speed) * Math.min(1, dt * 4);
-  const np = k.prog + k.speed * dt / T.gap, lat = k.lat * Math.exp(-dt * 3), p = at(np, lat), a = at(np + 2, 0), b = at(np - 2, 0);
+  const np = k.prog + k.speed * dt / (k.cut ? k.cut.gap / k.cut.per : T.gap), lat = k.lat * Math.exp(-dt * 3), p = spotAt(k, np, lat), a = spotAt(k, np + 2, 0), b = spotAt(k, np - 2, 0);
   k.x = p.x; k.z = p.z; k.head += wrap(Math.atan2(a.x - b.x, a.z - b.z) - k.head) * Math.min(1, dt * 12); k.dir = k.head; locate(k);
   k.gy = groundY(k); k.h += (1.3 - k.h) * Math.min(1, dt * 5); k.vh = 0; k.y = k.gy + k.h; k.wet = k.y < -.6;
   if (k.rocket === 0) { for (let d = -1; d < 7; d++) if (T.zone[(k.i + d + T.n) % T.n] === 2) k.rocket = .05; if (k.rocket === 0) { k.safe = 1.2; boost(k, .5, .2); } }   // 谷の上では終わらない
@@ -1629,7 +1753,7 @@ function stepCart(k, dt) {
 function stepKart(k, dt) {
   if (k.fall > 0) return stepFall(k, dt);
   if (k.rocket > 0) return stepRocket(k, dt);
-  if (T.zone[k.i] === 12) return stepCart(k, dt);
+  if (zoneOf(k) === 12) return stepCart(k, dt);
   const inp = k.inp;
   if (k.auto) think(k, dt);
   else { inp.steer = clamp(steerT || key.r - key.l, -1, 1); inp.down = key.down; inp.up = key.down ? 0 : (isTouch || key.up); inp.drift = key.drift; }
@@ -1638,11 +1762,13 @@ function stepKart(k, dt) {
   k.steer += clamp(inp.steer - k.steer, -dt * 7, dt * 7);
 
   // 速度
-  const off = Math.abs(k.lat) > W + 1.4 && k.h <= 0;
+  const rough = !!k.cut && k.h <= 0, off = rough || (Math.abs(k.lat) > W + 1.4 && k.h <= 0);
   let max = k.base;
   if (k.auto && !k.done) max *= 1 + clamp((leadProg() - k.prog) / T.n * .9, -cpuP().wait, cpuP().chase);  // 差が開きすぎないように調整
   max *= 1 + k.coin * COIN_UP; if (k.slow > 0) max *= .68;
   if (k.boost > 0) max *= 1 + k.pow; else if (off) max *= .5;
+  if (k.draft > .25) max *= 1.04;   // うしろについている間は、風の抵抗が少ない
+  if (rough && !(k.boost > 0 && k.pow > .25)) max = k.base * CUT_SLOW;   // 近道は、アイテムかダッシュ板の加速がないと遅い
   if (T.wet[k.i]) max *= .95; if (k.glide) max *= 1.12;
   if (k.done) max *= .7;
   if (k.spin > 0) k.speed *= Math.exp(-2.2 * dt);
@@ -1666,17 +1792,20 @@ function stepKart(k, dt) {
   const wantTurn = k.drift ? k.drift * mix(DRIFT_MIN, DRIFT_MAX, k.ang) : k.steer;
   k.turnW += (wantTurn - k.turnW) * Math.min(1, dt * (k.drift ? 7 : 14));
   k.head -= k.turnW * rate * dt;
-  k.dir += wrap(k.head - k.dir) * Math.min(1, dt * (T.zone[k.i] === 3 && k.h <= 0 ? (k.auto ? 7 : 2.4) : k.drift ? 6 : 13));   // 氷の上は、向きを変えてもすべる
+  k.dir += wrap(k.head - k.dir) * Math.min(1, dt * (zoneOf(k) === 3 && k.h <= 0 ? (k.auto ? 7 : 2.4) : k.drift ? 6 : 13));   // 氷の上は、向きを変えてもすべる
   k.x += Math.sin(k.dir) * k.speed * dt; k.z += Math.cos(k.dir) * k.speed * dt;
-  if (T.zone[k.i] === 4 && k.h <= 0 && Math.abs(k.lat) < W - 1 && Math.abs(k.lat) > 1) { const push = k.lat > 0 ? 11 : -9; k.x += T.tx[k.i] * push * dt; k.z += T.tz[k.i] * push * dt; }   // 動く歩道
-  if ((T.zone[k.i] === 7 && k.h <= 0) || T.zone[k.i] === 8) { const push = T.zone[k.i] === 7 ? 12 : 14; k.x += T.tx[k.i] * push * dt; k.z += T.tz[k.i] * push * dt; }   // スライダーの水と、土管の風
-  locate(k);
-  if (k.me && T.zone[k.i] !== k.lastZone) { k.lastZone = T.zone[k.i]; if (G.mode === 'race') { if (k.lastZone === 6) SFX.tube(); if (k.lastZone === 7) SFX.slide(); if (k.lastZone === 8 || k.lastZone === 9 || k.lastZone === 11) SFX.pipe(); } }
+  if (zoneOf(k) === 4 && k.h <= 0 && Math.abs(k.lat) < W - 1 && Math.abs(k.lat) > 1) { const push = k.lat > 0 ? 11 : -9; k.x += T.tx[k.i] * push * dt; k.z += T.tz[k.i] * push * dt; }   // 動く歩道
+  if ((zoneOf(k) === 7 && k.h <= 0) || zoneOf(k) === 8) { const push = zoneOf(k) === 7 ? 12 : 14; k.x += T.tx[k.i] * push * dt; k.z += T.tz[k.i] * push * dt; }   // スライダーの水と、土管の風
+  const wasCut = k.cut; locate(k); enterCut(k);
+  if (k.me && zoneOf(k) !== k.lastZone) { k.lastZone = zoneOf(k); if (G.mode === 'race') { if (k.lastZone === 6) SFX.tube(); if (k.lastZone === 7) SFX.slide(); if (k.lastZone === 8 || k.lastZone === 9 || k.lastZone === 11) SFX.pipe(); } }
 
   // フェンス
-  const zone = T.zone[k.i], open = zone === 1 || zone === 2;   // open = フェンスがない所
+  const zone = zoneOf(k), open = zone === 1 || zone === 2;   // open = フェンスがない所
   const lim = T.lim[k.i] - 1;
-  if (Math.abs(k.lat) > lim && !(zone === 1)) {
+  if (k.cut) {
+    const c = k.cut, j = k.cj, over = Math.abs(k.lat) - (c.w[j] - .7), q = Math.sign(k.lat);
+    if (over > 0 && c.ml[j] > T.lim[c.mi[j]] - 1) { k.x += c.tz[j] * q * over; k.z -= c.tx[j] * q * over; k.lat -= q * over; if (!k.wall) { k.speed *= .9; if (k.me) SFX.bump(); } k.wall = .3; k.head += wrap(roadYaw(k) - k.head) * Math.min(1, dt * 5); } else k.wall = Math.max(0, (k.wall || 0) - dt);
+  } else if (Math.abs(k.lat) > lim && !(zone === 1)) {
     const s = Math.sign(k.lat), over = Math.abs(k.lat) - lim, i = k.i;
     k.x += T.tz[i] * s * over; k.z -= T.tx[i] * s * over; k.lat = s * lim;
     if (!k.wall && zone < 6) {   // トンネルやスライダーのかべは、こすっても遅くならない
@@ -1685,7 +1814,7 @@ function stepKart(k, dt) {
   } else k.wall = Math.max(0, (k.wall || 0) - dt);
 
   // 高さとジャンプ
-  k.gy = groundY(k);
+  const gy = groundY(k); if (k.cut !== wasCut && Math.abs(k.gy - gy) < 3) k.step = k.gy - gy; k.step = (k.step || 0) * Math.exp(-7 * dt); k.gy = gy + k.step;   // 近道との段差は、なめらかにつなぐ
   if (k.glide && zone === 2 && k.h < 1.4 && k.vh < 0) { k.h = 1.4; k.vh = 0; }   // 谷をわたりきるまでは落ちない
   if (open && k.h <= .05 && k.vh <= 0 && (zone === 2 || Math.abs(k.lat) > W + 1.1)) { k.fall = 1.25; loseCoin(k); k.vh = 0; k.wetHit = false; k.drift = 0; k.charge = 0; k.boost = 0; k.jump = k.glide = false; if (k.me) { SFX.fall(); say('落ちた!', 1); } return; }
   const wasWet = k.wet; k.wet = k.gy + k.h < -.6; if (k.wet !== wasWet && wasWet !== undefined && near(k)) { burst(k, ['#ffffff', '#bdeaff', '#7cd0ff'], 26); SFX.splash(); }
@@ -1693,7 +1822,7 @@ function stepKart(k, dt) {
   k.y = k.gy + k.h;
 
   // ダッシュ板・ジャンプ台・箱・わな
-  for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < (p.type === 'ring' ? 4 : .8)) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'ring') { if (k.ring !== p.n) ringHit(k, p); } else if (p.type === 'hop') { if (!k.jump && k.speed > 8) { k.jump = true; k.vh = 16; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .85); if (k.me) SFX.hop(); if (near(k)) burst(k, ['#ff6a6a', '#ffffff'], 6); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 13.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
+  if (!k.cut) for (const p of pads) if (Math.abs(p.i - k.i) <= 2 && Math.abs(p.lat - k.lat) < p.w && k.h < (p.type === 'ring' ? 4 : .8)) { if (p.type === 'glide') { if (!k.glide && k.speed > 12) { k.glide = k.jump = true; k.drift = 0; k.charge = 0; k.vh = 12; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .9); if (k.me) SFX.glide(); } } else if (p.type === 'ring') { if (k.ring !== p.n) ringHit(k, p); } else if (p.type === 'hop') { if (!k.jump && k.speed > 8) { k.jump = true; k.vh = 16; k.h = Math.max(k.h, .2); k.speed = Math.max(k.speed, k.base * .85); if (k.me) SFX.hop(); if (near(k)) burst(k, ['#ff6a6a', '#ffffff'], 6); } } else if (p.type === 'dash') { if (k.boost < .5) boost(k, .9); } else if (!k.jump && k.speed > 12) { k.jump = true; k.vh = 13.5; k.h = Math.max(k.h, .2); if (k.me) SFX.jump(); } }
   collect(k);
   hitTraps(k);
 
@@ -1709,7 +1838,7 @@ function stepShots(dt) {
       }
       const t = s.target, gap = (t.prog - s.i) * T.gap, v = gap < 45 ? t.speed + 45 : Math.max(105, t.speed + 45); s.i += Math.max(0, Math.min(gap, v * dt)) / T.gap;   // 近づいたら、よけるタイミングを計れるように一定の速さで迫る
       s.lat += (gap < 60 ? t.lat - s.lat : -s.lat) * Math.min(1, dt * 4);
-      const p = at(s.i, s.lat, mix(1.2, 5, smooth(5, 40, gap)) + (gap < 40 ? t.h : 0)); s.o.position.copy(p); s.o.rotation.set(0, yawAt(s.i), Math.sin(s.age * 9) * .25); puff(p.x, p.y, p.z, Math.random() < .5 ? '#c9a6ff' : '#ffd21f', .6, .5, 0, 0, 0);
+      const p = at(s.i, s.lat, mix(1.2, 5, smooth(5, 40, gap)) + (gap < 40 ? t.h : 0)); if (t.cut) p.lerp(new THREE.Vector3(t.x, t.y + 1.2, t.z), 1 - smooth(4, 70, gap)); s.o.position.copy(p); s.o.rotation.set(0, yawAt(s.i), Math.sin(s.age * 9) * .25); puff(p.x, p.y, p.z, Math.random() < .5 ? '#c9a6ff' : '#ffd21f', .6, .5, 0, 0, 0);
       const hit = gap < 2.5;
       if (hit && (t.dodge > 0 || t.rocket > 0 || (t.remote && t.boost > 1.1))) { s.miss = .7; if (t.me) { SFX.dodge(); say('よけた!', 1); burst(t, ['#3af0ff', '#fff36a', '#ffffff'], 20); } continue; }   // ほかの人の画面では、ダッシュした直後かどうかで見分ける
       if (hit) { burst(s.o.position, ['#ffd21f', '#f0383f', '#6a3fc4', '#fff'], 34); if (near(t)) SFX.boom(); for (const k of karts) if (k === t || (k !== s.owner && Math.hypot(k.x - t.x, k.z - t.z, k.y - t.y) < 4.5)) hurt(k); }
@@ -1735,7 +1864,7 @@ function step(dt) {
   G.time += dt; if (G.mode === 'end') G.t += dt;
   const lapBefore = lapOf(player);
   moveHazards(dt);
-  karts.forEach(k => { if (k.remote) return stepRemote(k, dt); stepGuard(k); stepKart(k, dt); touchGuard(k); if (!k.done && !(k.fall > 0)) hitHazards(k); }); stepShots(dt);
+  karts.forEach(k => { if (k.remote) return stepRemote(k, dt); stepGuard(k); stepDraft(k, dt); stepKart(k, dt); touchGuard(k); if (!k.done && !(k.fall > 0)) hitHazards(k); }); stepShots(dt);
   for (const t of traps) t.age += dt;
   for (let n = traps.length - 1; n >= 0; n--) if (traps[n].age > GLUE_LIFE) { scene.remove(traps[n].o); traps.splice(n, 1); }
   // カート同士のぶつかり
@@ -1821,7 +1950,7 @@ function makeFaces() {   // ドライバーの顔写真を3Dから撮る
   const shoot = (geo, bg) => { const m = new THREE.Mesh(geo, vmat); s.add(m); renderer.setClearColor(bg, 1); renderer.render(s, c); s.remove(m); return $('c').toDataURL('image/png'); };
   faces = CHARS.map((_, i) => shoot(bodyOf(i), '#cfeeff'));
   c.position.set(3, .9, 1.4); c.lookAt(0, 0, 0); c.fov = 22; c.updateProjectionMatrix(); thumbs[1] = wheelGeos.map(g => shoot(g, '#e6ecf5'));
-  thumbs[2] = decoGeos.map(g => { if (!g) return ''; g.computeBoundingSphere(); const b = g.boundingSphere, d = b.radius * 5.4; c.position.set(b.center.x + d * .45, b.center.y + d * .3, b.center.z + d * .84); c.lookAt(b.center); return shoot(g, '#e6ecf5'); });
+  for (const [n, list] of [[2, decoGeos], [3, [wingOf(0), ...gliderGeos.slice(1)]]]) thumbs[n] = list.map(g => { if (!g) return ''; g.computeBoundingSphere(); const b = g.boundingSphere, d = b.radius * 5.4; c.position.set(b.center.x + d * .45, b.center.y + d * .3, b.center.z + d * .84); c.lookAt(b.center); return shoot(g, '#e6ecf5'); });
 }
 let tab = 0;   // メニューで開いているタブ
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = +b.dataset.i; refreshMenu(); } };
@@ -1885,6 +2014,7 @@ const mapXY = (x, z) => [170 - x * .82, 170 - z * .82];
 function drawMapBase() {
   mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = 340; const g = mapBase.getContext('2d'); g.lineJoin = 'round';
   for (const [w, c] of [[24, '#1d2340'], [14, '#fff']]) { g.beginPath(); T.p.forEach(p => g.lineTo(...mapXY(p.x, p.z))); g.closePath(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); }
+  g.setLineDash([9, 7]); g.lineWidth = 8; g.strokeStyle = '#ff8a1c'; for (const c of T.cuts) { g.beginPath(); c.p.slice(c.j0, c.j1 + 1).forEach(p => g.lineTo(...mapXY(p.x, p.z))); g.stroke(); } g.setLineDash([]);   // オレンジの点線 = 近道
   const [x, y] = mapXY(T.p[0].x, T.p[0].z); g.fillStyle = '#f0383f'; g.fillRect(x - 3, y - 13, 6, 26);
 }
 let alertAt = 0, tickAt = 0, hintT = 0, hintS = ''; const hint = s => { hintS = s; hintT = clock + 1.6; };   // 画面の上に短く出す文
@@ -1897,14 +2027,14 @@ function hud(dt) {
   const names = Object.keys(ITEMS); let ic = '';
   if (p.item) ic = p.roll > 0 ? ICON[names[Math.floor(p.roll * 24) % names.length]].replace('>N<', '>3<') : p.item.endsWith('3') ? (p.count > 1 ? ICON[p.item].replace('>N<', `>${p.count}<`) : ICON[p.item.slice(0, -1)]) : ICON[p.item];
   setHTML('slot', ic);
-  const hunt = shots.find(s => s.hunter && !s.miss && s.target === p), hunted = !!hunt, huntGap = hunted ? Math.max(0, (p.prog - hunt.i) * T.gap) : 0, chased = hunted || shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - yawAt(p.i)) < -.3;
+  const hunt = shots.find(s => s.hunter && !s.miss && s.target === p), hunted = !!hunt, huntGap = hunted ? Math.max(0, (p.prog - hunt.i) * T.gap) : 0, chased = hunted || shots.some(s => s.target === p && s.owner !== p && p.prog - s.i > 0 && p.prog - s.i < 45), wrong = G.mode === 'race' && p.speed > 6 && Math.cos(p.dir - roadYaw(p)) < -.3;
   if (chased && clock > alertAt) { SFX.alert(); alertAt = clock + (hunted ? clamp(huntGap / 160, .09, .45) : .45); }   // 近いほど警告音が速くなる
   if (p.roll > 0 && clock > tickAt) { SFX.tick(); tickAt = clock + .08; }
   // 前から来る敵が近づいたら知らせる
   let front = false;
   if (G.mode === 'race') for (const h of hazards) if (h.type === 'foe') { const d = h.on && h.gone <= 0 ? (h.i - p.i + T.n) % T.n * T.gap : 999; if (d < 110 && d > 4) { front = true; if (!h.warned) { h.warned = true; SFX.warn(); } } else h.warned = false; }
   $('touch').classList.toggle('cnt', G.mode === 'count');
-  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? (huntGap > 60 ? 'トップハンターにねらわれている!' : `トップハンター あと${Math.ceil(huntGap / 5) * 5}m`) : p.guard ? 'ガード中(はなすと使う)' : chased ? (guardType(p) ? 'うしろからボール! 長押しでガード' : 'うしろからボールが来ている!') : front ? `前から${T.co.enemyName}が来る!` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
+  setHTML('warn', G.mode === 'count' ? (dashReady ? 'スタートダッシュ準備OK!' : `「1」が出たら${isTouch ? 'アクセル' : '↑'}でスタートダッシュ`) : G.mode === 'race' && G.time < 1.2 && dashReady ? 'スタートダッシュ!' : wrong ? '逆走しています!' : hunted ? (huntGap > 60 ? 'トップハンターにねらわれている!' : `トップハンター あと${Math.ceil(huntGap / 5) * 5}m`) : p.guard ? 'ガード中(はなすと使う)' : chased ? (guardType(p) ? 'うしろからボール! 長押しでガード' : 'うしろからボールが来ている!') : front ? `前から${T.co.enemyName}が来る!` : p.draft > .25 ? '風よけ中 ' + '■'.repeat(Math.ceil(p.draft / DRAFT_TIME * 5)).padEnd(5, '□') : clock >= hintT && !p.cut && p.roll <= 0 && /^(dash|rocket)/.test(p.item || '') && p.item !== 'rocket' && T.cuts.some(c => c.i0 > p.i && (c.i0 - p.i) * T.gap < 110) ? `${T.cuts[0].s > 0 ? '右' : '左'}はしに近道! ダッシュで通れる` : p.slow > 0 ? 'ねむけ雲でスピードダウン' : clock < hintT ? hintS : '');
   if (G.mode === 'count' && G.t <= 3) { const n = String(Math.ceil(G.t)); if ($('big').textContent !== n) say(n, 1.1); }
   if (G.mode === 'race' && G.time < .1 && $('big').textContent !== 'GO!') say('GO!', .9);
   if (sayT > 0) { sayT -= dt; if (sayT <= 0) $('big').textContent = ''; }
@@ -1915,10 +2045,12 @@ function hud(dt) {
 
 /* ===== 13. 描画 ===== */
 let tubeCam = 0, slideCam = 0, camYaw = null, fov = 62, clock = 0; const camP = new THREE.Vector3(), camL = new THREE.Vector3();
+const showWing = () => G.mode === 'menu' && tab === 3 && group === 3;   // グライダーを選んでいる間は、開いた形を見せる
+let wingCam = 0;
 function poseKart(k, dt) {
   const m = k.m, fx = Math.sin(k.head) * 1.4, fz = Math.cos(k.head) * 1.4;
-  const flat = Math.abs(k.lat) < W + 1, i = k.i + k.f || k.i, along = Math.cos(k.head - yawAt(k.i));
-  const want = k.fall > 0 ? .9 : k.glide ? -k.vh * .012 : k.h > 0 && k.jump ? -k.vh * .025 : flat ? slope(i) * along : -Math.atan2(gridAt(T.H, k.x + fx, k.z + fz) - gridAt(T.H, k.x - fx, k.z - fz), 2.8);
+  const flat = Math.abs(k.lat) < W + 1, i = k.i + k.f || k.i, along = Math.cos(k.head - roadYaw(k));
+  const want = k.fall > 0 ? .9 : k.glide ? -k.vh * .012 : k.h > 0 && k.jump ? -k.vh * .025 : k.cut ? -Math.atan2(cutAt(k.cut, k.cj + k.cf + 1).y - cutAt(k.cut, k.cj + k.cf - 1).y, 2 * k.cut.gap) * along : flat ? slope(i) * along : -Math.atan2(gridAt(T.H, k.x + fx, k.z + fz) - gridAt(T.H, k.x - fx, k.z - fz), 2.8);
   k.pitch += (want - k.pitch) * Math.min(1, dt * 10);
   k.yawV += ((k.drift ? k.drift * mix(.08, .6, k.ang) : k.auto && G.mode !== 'menu' ? (k.vis || 0) : k.steer * .1) - k.yawV) * Math.min(1, dt * 8);
   m.root.position.set(k.x, k.y, k.z); m.root.rotation.set(k.pitch, k.head, 0);
@@ -1926,11 +2058,13 @@ function poseKart(k, dt) {
   if (T.bank[k.i]) m.tilt.rotation.z -= Math.sign(k.lat) * Math.atan(Math.max(0, Math.abs(k.lat) - W + 5) * .1);   // スライダーのふちに乗ったら傾ける
   k.roll2 = (k.roll2 || 0) + k.speed * dt * 1.9; m.wheels.forEach((w, n) => { w.rotation.set(k.roll2, n < 2 ? -k.steer * .4 : 0, 0); });
   m.body.position.y = k.speed > 2 ? Math.sin(clock * 38 + k.ci) * .02 : Math.sin(clock * 9 + k.ci) * .025;
-  m.wing.visible = !!k.glide; if (m.wing.visible) m.tilt.rotation.z -= k.steer * .35;
+  m.wing.visible = !!k.glide || (showWing() && k.me); if (m.wing.visible) m.tilt.rotation.z -= k.steer * .35;
   m.cart.visible = !(k.rocket > 0) && (T.zone[k.i] === 12 || (T.zone[k.i] === 2 && !!T.co.breaks && k.jump)); m.guards.forEach((o, n) => { o.visible = k.guard === n + 1; });
   m.rocket.visible = k.rocket > 0; m.sleep.visible = k.slow > 0; m.sleep.position.y = 3.9 + Math.sin(clock * 4) * .15;
   m.bubble.visible = k.shield > 0 && (k.shield > 1.5 || Math.sin(clock * 25) > 0);
   if (dt <= 0 || G.mode === 'menu') return;
+  if (k.draft > .25) for (const q of [-1, 1]) { const a = rnd(1.1, 2), u = rnd(1, 5); puff(k.x + Math.cos(k.head) * a * q + Math.sin(k.head) * u, k.y + rnd(.5, 2.6), k.z - Math.sin(k.head) * a * q + Math.cos(k.head) * u, '#ffffff', .16 + k.draft * .1, .22, -Math.sin(k.head) * 20, 0, -Math.cos(k.head) * 20); }   // 風のすじ
+  if (k.cut && k.h <= 0 && k.speed > 6 && Math.random() < .6) puff(k.x - fx * 1.1 + rnd(-1, 1), k.y + .3, k.z - fz * 1.1 + rnd(-1, 1), T.co.space ? '#a98cff' : '#c9a06b', .45, .45, 0, 4, 0);
   const bx = k.x - fx * 1.1, bz = k.z - fz * 1.1, rx = -Math.cos(k.head), rz = Math.sin(k.head);
   if (k.drift && k.h <= 0) for (const s of [-1, 1]) { const c = k.charge > 1.7 ? '#ff8a1c' : k.charge > .75 ? '#4fd2ff' : '#ffffff'; puff(bx + rx * s, k.y + .3, bz + rz * s, c, k.charge > .75 ? .28 : .3, .3, rnd(-3, 3), rnd(1, 5), rnd(-3, 3)); }
   if (k.rocket > 0) for (const s of [-.3, .3]) puff(bx - fx * 1.3 + rx * s, k.y + 1, bz - fz * 1.3 + rz * s, Math.random() < .5 ? '#ffd21f' : '#ff5a1c', .5, .25, 0, 0, 0);
@@ -1943,7 +2077,7 @@ function moveCamera(dt) {
   const p = player, port = view.w < view.h;
   if (G.mode === 'menu') {
     const a = p.head + .55 + Math.sin(clock * .35) * .45;
-    const far = port ? 13 : 7.6; camera.position.set(p.x + Math.sin(a) * far, p.y + (port ? 3.4 : 2.5), p.z + Math.cos(a) * far); camera.lookAt(p.x, p.y + 1.45, p.z); camera.fov = port ? 46 : 42; camera.updateProjectionMatrix(); return;
+    wingCam += ((showWing() ? 1 : 0) - wingCam) * Math.min(1, dt * 5); const far = (port ? 13 : 7.6) + wingCam * 4.5; camera.position.set(p.x + Math.sin(a) * far, p.y + (port ? 3.4 : 2.5) + wingCam, p.z + Math.cos(a) * far); camera.lookAt(p.x, p.y + 1.45 + wingCam * 1.3, p.z); camera.fov = port ? 46 : 42; camera.updateProjectionMatrix(); return;
   }
   if (camYaw === null) camYaw = p.dir;
   camYaw += wrap(p.dir - camYaw) * Math.min(1, dt * 5.5);
@@ -1956,7 +2090,7 @@ function moveCamera(dt) {
   camL.set(p.x + Math.sin(a) * f, p.gy + lift * (p.glide ? .85 : .6) + 1.7, p.z + Math.cos(a) * f);
   // トンネルや土管では、カメラがかべの外へ出ないようにする。坂では道にうまらない高さを保つ
   // 位置は小数の番号(pf, cf)で計算する。整数の番号だけを使うと、約2mごとに段がついて画面がゆれてしまう
-  const pf = p.i + (p.f || 0), cf = pf - d / T.gap, zoneAt = i => T.zone[((Math.round(i) % T.n) + T.n) % T.n], inTube = zoneAt(pf) > 5 || zoneAt(cf) > 5;
+  const pf = p.i + (p.f || 0), cf = pf - d / T.gap, zoneAt = i => T.zone[((Math.round(i) % T.n) + T.n) % T.n], inTube = !p.cut && (zoneAt(pf) > 5 || zoneAt(cf) > 5);
   tubeCam += ((inTube && G.mode !== 'count' ? 1 : 0) - tubeCam) * Math.min(1, dt * 5);   // 出入り口で急に切りかわらないように、少しずつ混ぜる
   slideCam += ((zoneAt(cf) === 7 || zoneAt(pf) === 7 ? 1 : 0) - slideCam) * Math.min(1, dt * 5);
   if (tubeCam > .001) {
@@ -2035,7 +2169,7 @@ function loop(now) {
    ・CPUのカートはホストのブラウザが動かす                                        */
 const PUBLIC_URL = 'https://kawada-ryuto.github.io/animal-kart/';   // 対戦できる公開ページのURL
 const IN_CLAUDE = !!window.claude || /claude/.test(location.hostname);   // Claudeのページの中では外部と通信できない
-const NET_VER = 11;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
+const NET_VER = 12;   // 通信の内容を変えたら1つ増やす(古いページとの混在を防ぐ)
 const MAX_PLAYERS = 8, ID_HEAD = 'animalkart-gp-', // 直接つながらない回線のときは、中継サーバー(turn)を通す。UDPが止められている回線のためにTCPも試す
   PEER_OPT = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: ['eu-0', 'us-0'].flatMap(h => [`turn:${h}.turn.peerjs.com:3478`, `turn:${h}.turn.peerjs.com:3478?transport=tcp`]), username: 'peerjs', credential: 'peerjsp' }] } };
 const PEER_SRC = 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js', PEER_HASH = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
@@ -2162,7 +2296,7 @@ function sendGo() { clearTimeout(NET.goTimer); if (NET.host && NET.hold) { toAll
 function go() { if (!NET.hold) return; NET.hold = false; acc = 0; lastT = now(); G.t = 4.4; say(COURSES[sel.co].name, 1.3); }
 
 /* --- カートの位置を送る・受け取る --- */
-const F = ['x','z','head','dir','speed','prog','lat','steer','drift','ang','charge','boost','spin','shield','h','vh','jump','done','vis','glide','fall','coin','rocket','slow','guard'];
+const F = ['x','z','head','dir','speed','prog','lat','steer','drift','ang','charge','boost','spin','shield','h','vh','jump','done','vis','glide','fall','coin','rocket','slow','guard','cutN'];
 const pack = k => F.map(f => Math.round((+k[f] || 0) * 1000) / 1000);
 function applyState(k, a) {
   if (!Array.isArray(a) || a.length !== F.length || !a.every(Number.isFinite)) return;
@@ -2171,6 +2305,7 @@ function applyState(k, a) {
   if (v.spin > .5 && k.spin <= 0) { burst(k, ['#ffd21f', '#f0383f', '#fff']); if (near(k)) SFX.hit(); }
   k.ex = v.x - k.x; k.ez = v.z - k.z; if (Math.hypot(k.ex, k.ez) > 20) { k.x = v.x; k.z = v.z; k.ex = k.ez = 0; }
   k.eh = wrap(v.head - k.head); k.whole = Math.round(v.prog); k.i = ((k.whole % n) + n) % n;
+  const ct = T.cuts[int(v.cutN, 9) - 1]; if (ct) { k.cut = ct; k.cutN = v.cutN; k.cbase = k.whole - k.i; k.cj = clamp(Math.round(cutJ(ct, v.prog - k.cbase)), 0, ct.n - 1); } else if (k.cut) leaveCut(k);
   for (const f of ['dir','speed','steer','drift','ang','charge','boost','spin','shield','vis','rocket','slow','guard']) k[f] = v[f];
   k.coin = int(v.coin, COIN_MAX);
   if (Math.abs(v.h - k.h) > 1 || v.h === 0) k.h = v.h; k.vh = v.vh; k.jump = !!v.jump; k.glide = !!v.glide; k.fall = v.fall; if (v.done && !k.done) k.done = v.done;
@@ -2230,7 +2365,7 @@ function nameTag(k) {
 function moveTags() { for (const k of karts) if (k.tag) { const d = Math.hypot(k.x - camera.position.x, k.z - camera.position.z), s = clamp(d * .085, 1, 8); k.tag.scale.set(s * 4, s, 1); k.tag.position.y = 3.3 + s * .6; k.tag.visible = d < 170; } }
 
 // ブラウザに古いページが残っていたら、新しい版を読み直す(version.txt と VERSION は、更新のたびに同じ数字へ変える)
-const VERSION = '19';
+const VERSION = '20';
 async function checkVersion() {
   if (IN_CLAUDE || !location.protocol.startsWith('http')) return;
   try {
